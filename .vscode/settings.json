@@ -1,2 +1,5 @@
 {
+  "dart.flutterSdkPath": "C:\\flutter",
+  "dart.flutterHotReloadOnSave": "all",
+  "workbench.browser.openLocalhostLinks": true
 }

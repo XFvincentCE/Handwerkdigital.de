@@ -1,0 +1,8 @@
+# Von Flutter erzeugte Dateien
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+*.iml
+.idea/

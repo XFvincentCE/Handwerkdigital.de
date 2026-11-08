@@ -25,30 +25,76 @@
 
   <!-- HERO -->
   <header class="hero">
-    <div class="w">
-      <span class="badge">Vom Elektriker-Azubi für das Handwerk</span>
-      <h1>Websites und Anfragen-Systeme für <span>Handwerksbetriebe</span> in der Region</h1>
-      <div class="hero-bottom">
-        <p>Mehr Anfragen, weniger Papierkram. Von jemandem, der das Handwerk selbst kennt.</p>
-        <a class="btn" href="#kontakt">Kostenlosen Kurz-Check anfragen <span aria-hidden="true">→</span></a>
+    <div class="w hero-grid">
+      <div class="hero-text">
+        <span class="badge">Vom Elektriker-Azubi für das Handwerk</span>
+        <h1>Websites und Anfragen-Systeme für <span>Handwerksbetriebe</span> in der Region</h1>
+        <div class="hero-bottom">
+          <p>Mehr Anfragen, weniger Papierkram. Von jemandem, der das Handwerk selbst kennt.</p>
+          <div class="hero-actions">
+            <a class="btn" href="#kontakt">Kostenlosen Kurz-Check anfragen <span aria-hidden="true">→</span></a>
+            <a class="btn btn-ghost" href="#beispiele">Beispiele ansehen</a>
+          </div>
+          <ul class="hero-chips">
+            <li>Festpreise</li>
+            <li>Ohne Cookies</li>
+            <li>Antwort in 24 Std.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Dekorative Grafik: Website im Browser + Anfrage aufs Handy -->
+      <div class="hero-visual" aria-hidden="true">
+        <div class="mock-browser">
+          <div class="mock-bar"><i></i><i></i><i></i><span></span></div>
+          <div class="mock-body">
+            <div class="mock-nav"><b></b><span></span><span></span><span></span></div>
+            <div class="mock-title"></div>
+            <div class="mock-title short"></div>
+            <div class="mock-line"></div>
+            <div class="mock-line short"></div>
+            <div class="mock-btn"></div>
+            <div class="mock-cards"><div></div><div></div><div></div></div>
+          </div>
+        </div>
+        <div class="mock-notify">
+          <span class="mock-notify-icon">
+            <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          </span>
+          <div>
+            <strong>Neue Anfrage über die Website</strong>
+            <small>Thema: Website</small>
+          </div>
+        </div>
       </div>
     </div>
   </header>
 
+  <!-- LAUFBAND: Gewerke (zweite Hälfte ist eine Kopie für den nahtlosen Übergang) -->
+  <div class="marquee" aria-label="Für Betriebe aus Elektro, Sanitär und Heizung, Schreinerei, Malerei, Dachdecker, Garten- und Landschaftsbau, Fliesenleger und Metallbau">
+    <ul class="marquee-track" aria-hidden="true">
+      <li>Elektro</li><li>Sanitär &amp; Heizung</li><li>Schreinerei</li><li>Malerei</li><li>Dachdecker</li><li>Garten- &amp; Landschaftsbau</li><li>Fliesenleger</li><li>Metallbau</li>
+      <li>Elektro</li><li>Sanitär &amp; Heizung</li><li>Schreinerei</li><li>Malerei</li><li>Dachdecker</li><li>Garten- &amp; Landschaftsbau</li><li>Fliesenleger</li><li>Metallbau</li>
+    </ul>
+  </div>
+
   <!-- PROBLEME -->
   <section class="alt">
     <div class="w">
-      <h2>Kommt Ihnen das bekannt vor?</h2>
+      <h2>Kommt Ihnen das <span class="gradient-text">bekannt vor?</span></h2>
       <div class="grid problems">
         <article class="problem">
+          <span class="problem-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M9 9l6 4M15 9l-6 4"/></svg></span>
           <h3>Veraltete Website</h3>
           <p class="muted">Sieht nicht gut aus, lädt langsam und läuft auf dem Handy kaum.</p>
         </article>
         <article class="problem">
+          <span class="problem-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><path d="M8 11h6"/></svg></span>
           <h3>Wenig Anfragen übers Netz</h3>
           <p class="muted">Kunden suchen online, finden aber andere Betriebe zuerst.</p>
         </article>
         <article class="problem">
+          <span class="problem-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span>
           <h3>Social Media kostet Zeit</h3>
           <p class="muted">Posten, antworten, pflegen: Dafür fehlt nach Feierabend die Energie.</p>
         </article>
@@ -59,17 +105,29 @@
   <!-- LEISTUNGEN -->
   <section id="leistungen">
     <div class="w">
-      <h2>Leistungen</h2>
+      <h2>Leistungen, die <span class="gradient-text">Arbeit abnehmen</span></h2>
       <div class="grid">
         <button class="service-card" type="button" data-service="website">
+          <span class="service-top">
+            <span class="ai-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>
+            <span class="service-num">01</span>
+          </span>
           <h3>Website</h3>
           <p class="muted">Eine kleine, professionelle Website mit Kontaktformular und Google-Profil. Zum Festpreis.</p>
         </button>
         <button class="service-card" type="button" data-service="social">
+          <span class="service-top">
+            <span class="ai-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+            <span class="service-num">02</span>
+          </span>
           <h3>Social Media</h3>
           <p class="muted">Regelmäßig Beiträge, Storys und Reels auf Instagram, TikTok, Facebook und Co., ohne dass Sie sich kümmern müssen.</p>
         </button>
         <button class="service-card" type="button" data-service="kunden">
+          <span class="service-top">
+            <span class="ai-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span>
+            <span class="service-num">03</span>
+          </span>
           <h3>KI-Automatisierung</h3>
           <p class="muted">Drei KI-Helfer für Angebote, Arbeitsberichte und E-Mails. Weniger Papierkram, schneller zur Rechnung.</p>
         </button>
@@ -160,21 +218,21 @@
 
       <div class="grid demo-grid">
         <a class="demo-card" href="demos/elektro.html" target="_blank" rel="noopener">
-          <img src="images/demo-elektro.jpg" alt="Vorschau der Demo-Website für einen Elektrobetrieb" loading="lazy" width="800" height="500">
+          <span class="demo-img"><img src="images/demo-elektro.jpg" alt="Vorschau der Demo-Website für einen Elektrobetrieb" loading="lazy" width="800" height="500"></span>
           <span class="demo-tag">Demo-Projekt</span>
           <h3>Elektrobetrieb</h3>
           <p class="muted">Kräftig und modern, mit Notdienst im Fokus</p>
           <span class="demo-link">Demo ansehen →</span>
         </a>
         <a class="demo-card" href="demos/schreinerei.html" target="_blank" rel="noopener">
-          <img src="images/demo-schreinerei.jpg" alt="Vorschau der Demo-Website für eine Schreinerei" loading="lazy" width="800" height="500">
+          <span class="demo-img"><img src="images/demo-schreinerei.jpg" alt="Vorschau der Demo-Website für eine Schreinerei" loading="lazy" width="800" height="500"></span>
           <span class="demo-tag">Demo-Projekt</span>
           <h3>Schreinerei</h3>
           <p class="muted">Warm und hochwertig, mit Fokus auf Handarbeit</p>
           <span class="demo-link">Demo ansehen →</span>
         </a>
         <a class="demo-card" href="demos/sanitaer.html" target="_blank" rel="noopener">
-          <img src="images/demo-sanitaer.jpg" alt="Vorschau der Demo-Website für einen Sanitär- und Heizungsbetrieb" loading="lazy" width="800" height="500">
+          <span class="demo-img"><img src="images/demo-sanitaer.jpg" alt="Vorschau der Demo-Website für einen Sanitär- und Heizungsbetrieb" loading="lazy" width="800" height="500"></span>
           <span class="demo-tag">Demo-Projekt</span>
           <h3>Sanitär &amp; Heizung</h3>
           <p class="muted">Freundlich und hell, mit klarem Ablauf</p>
@@ -197,7 +255,9 @@
   <section>
     <div class="w about">
       <div class="photo">
-        <img src="ueber-mich.png" alt="Portrait von [Dein Name]">
+        <!-- Wird angezeigt, solange ueber-mich.png fehlt -->
+        <svg class="photo-placeholder" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        <img src="ueber-mich.png" alt="Portrait von [Dein Name]" onerror="this.remove()">
       </div>
       <div class="about-text">
         <h2>Über mich</h2>
@@ -297,8 +357,20 @@
   <!-- FOOTER -->
   <footer>
     <div class="w">
+      <div class="footer-top">
+        <div>
+          <span class="logo">handwerk<b>digital</b><span>.</span></span>
+          <p class="footer-claim">Websites und Anfragen-Systeme für Handwerksbetriebe in der Region.</p>
+        </div>
+        <div class="footer-nav">
+          <a href="#leistungen">Leistungen</a>
+          <a href="#ablauf">Ablauf</a>
+          <a href="#beispiele">Beispiele</a>
+          <a href="#kontakt">Kontakt</a>
+        </div>
+      </div>
       <div class="footer-row">
-        <span class="logo">handwerk<b>digital</b><span>.</span></span>
+        <span>© <span id="year">2026</span> handwerkdigital.</span>
         <div>
           <a href="impressum.html">Impressum</a>
           <a href="datenschutz.html">Datenschutz</a>
@@ -308,6 +380,36 @@
   </footer>
 
   <script>
+    // ----------------------------------------------------------
+    // Sanftes Einblenden beim Scrollen (nur wenn erwünscht)
+    // ----------------------------------------------------------
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Navigation wird beim Scrollen kompakter
+    const nav = document.querySelector('nav');
+    function updateNav() { nav.classList.toggle('scrolled', window.scrollY > 20); }
+    window.addEventListener('scroll', updateNav, { passive: true });
+    updateNav();
+
+    if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const revealItems = document.querySelectorAll(
+        'section h2, .section-lead, .problem, .service-card, .benefit, .step, .showcase, .demo-card, .pilot, .about .photo, .about-text, .faq details, .contact-intro, .portal'
+      );
+      const observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      revealItems.forEach(function (el, i) {
+        el.classList.add('reveal');
+        el.style.transitionDelay = (i % 3) * 80 + 'ms';
+        observer.observe(el);
+      });
+    }
+
     // ----------------------------------------------------------
     // Leistungen: Detail-Panel auf-/zuklappen
     // ----------------------------------------------------------
@@ -506,7 +608,6 @@
     // ----------------------------------------------------------
     // Kontaktformular: Anfrage über Web3Forms per E-Mail senden
     // ----------------------------------------------------------
-    //acces key:
     const WEB3FORMS_KEY = '495b84de-eeb9-4dcd-841e-d2ddecac0016';
 
     const form = document.getElementById('contact-form');

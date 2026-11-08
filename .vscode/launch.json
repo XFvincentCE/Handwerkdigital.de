@@ -1,0 +1,22 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "KI-Büro (iPhone-Vorschau im Browser)",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "phone app",
+      "program": "lib/main.dart",
+      "deviceId": "web-server",
+      "args": ["--web-port", "8686"]
+    },
+    {
+      "name": "KI-Büro (Android-Emulator)",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "phone app",
+      "program": "lib/main.dart",
+      "deviceId": "emulator-5554"
+    }
+  ]
+}
