@@ -2,3 +2,5 @@ trades.csv
 equity.png
 __pycache__/
 *.csv
+equity_eurusd.png
+cache/
