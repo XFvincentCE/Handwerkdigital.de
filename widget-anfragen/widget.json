@@ -1,0 +1,42 @@
+{
+ "skill": "f578aba9.a5e647d4",
+ "harness": "1.1",
+ "name": "Kundenanfragen",
+ "prompt": "Kundenanfragen (Gmail): Zeigt, wie viele Anfragen noch offen sind, mit Absender und Betreff.",
+ "look": {
+  "level": 2,
+  "style": "Quiet card",
+  "idea": "How many customer inquiries are open, from whom",
+  "hero": "The count of open inquiries, a topic tile for each row",
+  "archetype": "color-coded list",
+  "palette": "white card, ink text, one blue",
+  "type": "default, hero 34, rows 13 over 13"
+ },
+ "hosts": [
+  "mail.google.com"
+ ],
+ "location": false,
+ "input": true,
+ "settings": [],
+ "connector": {
+  "name": "Gmail",
+  "tools": [
+   "search_threads"
+  ],
+  "reads": [
+   "search_threads"
+  ]
+ },
+ "updates": [
+  {
+   "kind": "poll",
+   "origin": "inferred",
+   "minutes": 15
+  },
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ]
+}
