@@ -89,7 +89,7 @@ const assistenten = <Assistent>[
     titel: 'Angebots-Assistent',
     kurz: 'Aus Stichworten wird ein Angebotstext',
     beschreibung:
-        'Nach der Besichtigung kurz einsprechen, was gemacht werden soll. Die KI macht daraus einen sauberen Angebotstext. Die Preise tragen Sie selbst ein.',
+        'Nach der Besichtigung kurz einsprechen, was gemacht werden soll. Die KI macht daraus die Leistungen fürs Angebot. Die Preise tragen Sie danach in Ruhe im Angebot ein.',
     icon: Icons.request_quote_outlined,
     farbe: Color(0xFF23406E),
     ergebnisLabel: 'Die KI schreibt',

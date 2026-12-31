@@ -189,8 +189,8 @@ class Angebot {
       'Bei Fragen sind wir jederzeit gerne für Sie da.';
 
   /// Erstellt ein Angebot aus dem Ergebnis des Angebots-Assistenten.
-  /// [preise] sind die Gesamtpreise, die im Assistenten eingetragen wurden.
-  factory Angebot.ausKi(Ergebnis e, List<String> preise, {required String nummer}) {
+  /// Preise trägt der Handwerker erst im Angebot ein.
+  factory Angebot.ausKi(Ergebnis e, {required String nummer}) {
     // Titel „Angebot – Bad Familie Krämer“ → Betreff „Bad“, Kunde „Familie Krämer“
     var rest = e.titel.replaceFirst(RegExp(r'^Angebot\s*[–-]?\s*'), '').trim();
     var kunde = '';
@@ -200,13 +200,7 @@ class Angebot {
       rest = rest.replaceFirst(kunde, '').trim();
     }
 
-    final positionen = <Position>[];
-    for (var i = 0; i < e.positionen.length; i++) {
-      final p = _positionAusText(e.positionen[i]);
-      final preis = i < preise.length ? zahlLesen(preise[i]) : null;
-      if (preis != null && p.menge > 0) p.einzelpreis = preis / p.menge;
-      positionen.add(p);
-    }
+    final positionen = e.positionen.map(_positionAusText).toList();
 
     return Angebot(
       nummer: nummer,
@@ -282,7 +276,97 @@ class Angebot {
       );
 }
 
-// ---------- Text-Dokumente (Bericht, E-Mail …) ----------
+// ---------- Arbeitsbericht (mit Unterschrift des Kunden) ----------
+
+class Arbeitsbericht {
+  Arbeitsbericht({
+    required this.nummer,
+    required this.datum,
+    this.kundeName = '',
+    this.kundeStrasse = '',
+    this.kundePlzOrt = '',
+    this.einsatzort = '',
+    this.taetigkeiten = '',
+    List<String>? material,
+    this.stunden = 0,
+    this.bemerkung = '',
+    this.unterschrift,
+    this.unterschriftName = '',
+    this.unterschriftZeit,
+  }) : material = material ?? [];
+
+  String nummer;
+  DateTime datum;
+  String kundeName;
+  String kundeStrasse;
+  String kundePlzOrt;
+  String einsatzort;
+  String taetigkeiten;
+  List<String> material;
+  double stunden;
+  String bemerkung;
+
+  /// Unterschrift des Kunden als PNG-Bild (null = noch nicht unterschrieben).
+  Uint8List? unterschrift;
+  String unterschriftName;
+  DateTime? unterschriftZeit;
+
+  bool get unterschrieben => unterschrift != null && unterschrift!.isNotEmpty;
+
+  /// Erstellt einen Bericht aus dem Ergebnis des Arbeitsbericht-Assistenten.
+  factory Arbeitsbericht.ausKi(Ergebnis e, {required String nummer}) {
+    String feld(String name) {
+      for (final (label, wert) in e.felder) {
+        if (label == name) return wert == '–' ? '' : wert;
+      }
+      return '';
+    }
+
+    return Arbeitsbericht(
+      nummer: nummer,
+      datum: DateTime.now(),
+      kundeName: feld('Kunde'),
+      // Tätigkeiten untereinander, Material als Liste
+      taetigkeiten: feld('Tätigkeiten').split(', ').where((t) => t.trim().isNotEmpty).join('\n'),
+      material: feld('Material').split(', ').where((t) => t.trim().isNotEmpty).toList(),
+      stunden: zahlLesen(feld('Arbeitszeit').replaceAll('Std.', '')) ?? 0,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'nummer': nummer,
+        'datum': datum.toIso8601String(),
+        'kundeName': kundeName,
+        'kundeStrasse': kundeStrasse,
+        'kundePlzOrt': kundePlzOrt,
+        'einsatzort': einsatzort,
+        'taetigkeiten': taetigkeiten,
+        'material': material,
+        'stunden': stunden,
+        'bemerkung': bemerkung,
+        'unterschrift': unterschrift == null ? null : base64Encode(unterschrift!),
+        'unterschriftName': unterschriftName,
+        'unterschriftZeit': unterschriftZeit?.toIso8601String(),
+      };
+
+  factory Arbeitsbericht.fromJson(Map<String, dynamic> j) => Arbeitsbericht(
+        nummer: j['nummer'] ?? '',
+        datum: DateTime.tryParse(j['datum'] ?? '') ?? DateTime.now(),
+        kundeName: j['kundeName'] ?? '',
+        kundeStrasse: j['kundeStrasse'] ?? '',
+        kundePlzOrt: j['kundePlzOrt'] ?? '',
+        einsatzort: j['einsatzort'] ?? '',
+        taetigkeiten: j['taetigkeiten'] ?? '',
+        material: ((j['material'] as List?) ?? []).map((m) => '$m').toList(),
+        stunden: (j['stunden'] as num?)?.toDouble() ?? 0,
+        bemerkung: j['bemerkung'] ?? '',
+        unterschrift: j['unterschrift'] == null ? null : base64Decode(j['unterschrift']),
+        unterschriftName: j['unterschriftName'] ?? '',
+        unterschriftZeit: DateTime.tryParse(j['unterschriftZeit'] ?? ''),
+      );
+}
+
+// ---------- Text-Dokumente (E-Mail …) ----------
 
 class Dokument {
   Dokument({required this.typ, required this.titel, required this.text, DateTime? zeit})
@@ -314,13 +398,17 @@ class AppDaten extends ChangeNotifier {
   Betrieb betrieb = Betrieb.demo;
   bool betriebEingerichtet = false;
   final List<Angebot> angebote = [];
+  final List<Arbeitsbericht> berichte = [];
   final List<Dokument> dokumente = [];
   int _zaehler = 0;
+  int _berichtZaehler = 0;
 
   static const _kBetrieb = 'betrieb';
   static const _kAngebote = 'angebote';
+  static const _kBerichte = 'berichte';
   static const _kDokumente = 'dokumente';
   static const _kZaehler = 'angebotZaehler';
+  static const _kBerichtZaehler = 'berichtZaehler';
 
   static Future<AppDaten> laden() async {
     final d = AppDaten._(await SharedPreferences.getInstance());
@@ -339,20 +427,50 @@ class AppDaten extends ChangeNotifier {
       if (a != null) {
         angebote.addAll((jsonDecode(a) as List).map((e) => Angebot.fromJson(Map<String, dynamic>.from(e))));
       }
+      final r = _prefs.getString(_kBerichte);
+      if (r != null) {
+        berichte.addAll((jsonDecode(r) as List).map((e) => Arbeitsbericht.fromJson(Map<String, dynamic>.from(e))));
+      }
       final t = _prefs.getString(_kDokumente);
       if (t != null) {
         dokumente.addAll((jsonDecode(t) as List).map((e) => Dokument.fromJson(Map<String, dynamic>.from(e))));
       }
       _zaehler = _prefs.getInt(_kZaehler) ?? angebote.length;
+      _berichtZaehler = _prefs.getInt(_kBerichtZaehler) ?? berichte.length;
     } catch (e) {
       debugPrint('Gespeicherte Daten konnten nicht gelesen werden: $e');
     }
   }
 
-  int get anzahlDokumente => angebote.length + dokumente.length;
+  int get anzahlDokumente => angebote.length + berichte.length + dokumente.length;
 
   String naechsteNummer() =>
       'AN-${DateTime.now().year}-${(_zaehler + 1).toString().padLeft(3, '0')}';
+
+  String naechsteBerichtNummer() =>
+      'AB-${DateTime.now().year}-${(_berichtZaehler + 1).toString().padLeft(3, '0')}';
+
+  Future<void> berichtSpeichern(Arbeitsbericht b) async {
+    final i = berichte.indexWhere((x) => x.nummer == b.nummer);
+    if (i >= 0) {
+      berichte[i] = b;
+    } else {
+      berichte.insert(0, b);
+      _berichtZaehler++;
+      await _prefs.setInt(_kBerichtZaehler, _berichtZaehler);
+    }
+    await _berichteSchreiben();
+  }
+
+  Future<void> berichtLoeschen(Arbeitsbericht b) async {
+    berichte.removeWhere((x) => x.nummer == b.nummer);
+    await _berichteSchreiben();
+  }
+
+  Future<void> _berichteSchreiben() async {
+    await _prefs.setString(_kBerichte, jsonEncode(berichte.map((b) => b.toJson()).toList()));
+    notifyListeners();
+  }
 
   Future<void> betriebSpeichern(Betrieb b) async {
     betrieb = b;

@@ -1,35 +1,47 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
 
 import 'angebot_editor.dart';
 import 'angebot_pdf.dart';
+import 'bericht_editor.dart';
+import 'bericht_pdf.dart';
 import 'daten.dart';
 
-/// Zeigt das fertige Angebot als PDF – mit Teilen, Drucken und Bearbeiten.
+/// Zeigt ein fertiges PDF – mit Teilen, Drucken und Bearbeiten.
 class PdfVorschauSeite extends StatelessWidget {
-  const PdfVorschauSeite({super.key, required this.angebot, required this.daten});
+  const PdfVorschauSeite({
+    super.key,
+    required this.titel,
+    required this.dateiname,
+    required this.erstellen,
+    this.bearbeiten,
+  });
 
-  final Angebot angebot;
-  final AppDaten daten;
+  final String titel;
+  final String dateiname;
+  final Future<Uint8List> Function(PdfPageFormat format) erstellen;
+  final WidgetBuilder? bearbeiten;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Angebot ${angebot.nummer}'),
+        title: Text(titel),
         actions: [
-          IconButton(
-            tooltip: 'Bearbeiten',
-            icon: const Icon(Icons.edit_outlined),
-            onPressed: () => Navigator.of(context).pushReplacement(
-              MaterialPageRoute(builder: (_) => AngebotEditorSeite(angebot: angebot, daten: daten)),
+          if (bearbeiten != null)
+            IconButton(
+              tooltip: 'Bearbeiten',
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: () => Navigator.of(context).pushReplacement(MaterialPageRoute(builder: bearbeiten!)),
             ),
-          ),
         ],
       ),
       body: PdfPreview(
-        build: (format) => angebotPdf(angebot, daten.betrieb, format: format),
-        pdfFileName: dateiname(angebot),
+        build: erstellen,
+        pdfFileName: dateiname,
         canChangePageFormat: false,
         canChangeOrientation: false,
         canDebug: false,
@@ -38,10 +50,23 @@ class PdfVorschauSeite extends StatelessWidget {
         loadingWidget: const CircularProgressIndicator(),
         onError: (context, fehler) => Padding(
           padding: const EdgeInsets.all(24),
-          child: Text('Die PDF-Vorschau konnte nicht angezeigt werden.\n\n$fehler',
-              textAlign: TextAlign.center),
+          child: Text('Die PDF-Vorschau konnte nicht angezeigt werden.\n\n$fehler', textAlign: TextAlign.center),
         ),
       ),
     );
   }
 }
+
+PdfVorschauSeite angebotVorschau(Angebot a, AppDaten daten) => PdfVorschauSeite(
+      titel: 'Angebot ${a.nummer}',
+      dateiname: dateiname(a),
+      erstellen: (format) => angebotPdf(a, daten.betrieb, format: format),
+      bearbeiten: (_) => AngebotEditorSeite(angebot: a, daten: daten),
+    );
+
+PdfVorschauSeite berichtVorschau(Arbeitsbericht r, AppDaten daten) => PdfVorschauSeite(
+      titel: 'Bericht ${r.nummer}',
+      dateiname: berichtDateiname(r),
+      erstellen: (format) => berichtPdf(r, daten.betrieb, format: format),
+      bearbeiten: (_) => BerichtEditorSeite(bericht: r, daten: daten),
+    );

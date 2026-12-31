@@ -8,7 +8,7 @@
       "cwd": "phone app",
       "program": "lib/main.dart",
       "deviceId": "web-server",
-      "args": ["--web-port", "8686"]
+      "args": ["--web-port", "8686", "--dart-define-from-file=dart_defines.json"]
     },
     {
       "name": "KI-Büro (Android-Emulator)",
@@ -16,7 +16,8 @@
       "request": "launch",
       "cwd": "phone app",
       "program": "lib/main.dart",
-      "deviceId": "emulator-5554"
+      "deviceId": "emulator-5554",
+      "args": ["--dart-define-from-file=dart_defines.json"]
     }
   ]
 }

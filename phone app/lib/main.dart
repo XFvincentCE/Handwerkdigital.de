@@ -3,8 +3,10 @@ import 'package:device_preview/presets.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'assistent_seite.dart';
+import 'bericht_pdf.dart';
 import 'betrieb_seite.dart';
 import 'daten.dart';
 import 'ki_simulation.dart';
@@ -37,6 +39,10 @@ class HandwerkApp extends StatelessWidget {
     return MaterialApp(
       title: 'KI-Büro – handwerkdigital',
       debugShowCheckedModeBanner: false,
+      // Deutsche Systemtexte (Kalender, „Abbrechen“ usw.)
+      locale: const Locale('de'),
+      supportedLocales: const [Locale('de')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(seedColor: navy, primary: navy),
@@ -383,7 +389,7 @@ class DokumenteSeite extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final leer = daten.angebote.isEmpty && daten.dokumente.isEmpty;
+    final leer = daten.angebote.isEmpty && daten.berichte.isEmpty && daten.dokumente.isEmpty;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
@@ -415,11 +421,32 @@ class DokumenteSeite extends StatelessWidget {
               titel: '${a.nummer} · ${a.kundeName}',
               unter: '${euro(a.brutto(daten.betrieb))} · ${datumLang(a.datum)}',
               onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => PdfVorschauSeite(angebot: a, daten: daten)),
+                MaterialPageRoute(builder: (_) => angebotVorschau(a, daten)),
               ),
               onLoeschen: () async {
                 if (await _loeschenBestaetigen(context, 'Angebot ${a.nummer}')) {
                   await daten.angebotLoeschen(a);
+                }
+              },
+            ),
+          const SizedBox(height: 14),
+        ],
+
+        if (daten.berichte.isNotEmpty) ...[
+          const Text('Arbeitsberichte (PDF)', style: TextStyle(fontWeight: FontWeight.w700, color: Colors.black54)),
+          const SizedBox(height: 8),
+          for (final r in daten.berichte)
+            _karte(
+              leading: _kachel(Icons.assignment_turned_in_outlined, const Color(0xFF2F7D5B)),
+              titel: '${r.nummer} · ${r.kundeName}',
+              unter: '${datumLang(r.datum)} · ${stundenText(r.stunden)} · '
+                  '${r.unterschrieben ? 'unterschrieben ✓' : 'nicht unterschrieben'}',
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => berichtVorschau(r, daten)),
+              ),
+              onLoeschen: () async {
+                if (await _loeschenBestaetigen(context, 'Arbeitsbericht ${r.nummer}')) {
+                  await daten.berichtLoeschen(r);
                 }
               },
             ),

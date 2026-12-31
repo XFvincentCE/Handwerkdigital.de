@@ -6,3 +6,6 @@
 build/
 *.iml
 .idea/
+
+# Geheime Startwerte (App-Schlüssel, Server-Adresse)
+dart_defines.json

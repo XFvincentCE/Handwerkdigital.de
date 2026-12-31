@@ -120,12 +120,30 @@ class _AngebotEditorSeiteState extends State<AngebotEditorSeite> {
       hinweis(context, 'Bitte mindestens eine Position mit Beschreibung eintragen.');
       return;
     }
+    final ohnePreis = a.positionen.where((p) => p.einzelpreis == 0).length;
+    if (ohnePreis > 0) {
+      final trotzdem = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: const Text('Preise fehlen noch'),
+          content: Text(ohnePreis == a.positionen.length
+              ? 'Es sind noch keine Preise eingetragen. Im PDF stünde dann überall 0,00 €.'
+              : 'Bei $ohnePreis ${ohnePreis == 1 ? 'Position fehlt' : 'Positionen fehlt'} noch der Preis. '
+                  'Im PDF stünde dort 0,00 €.'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Preise eintragen')),
+            FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Trotzdem speichern')),
+          ],
+        ),
+      );
+      if (trotzdem != true || !mounted) return;
+    }
     setState(() => _speichert = true);
     await daten.angebotSpeichern(a);
     if (!mounted) return;
     hinweis(context, 'Angebot ${a.nummer} gespeichert.');
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => PdfVorschauSeite(angebot: a, daten: daten)),
+      MaterialPageRoute(builder: (_) => angebotVorschau(a, daten)),
     );
   }
 
@@ -284,7 +302,10 @@ class _AngebotEditorSeiteState extends State<AngebotEditorSeite> {
             children: [
               Text('Pos. ${i + 1}', style: const TextStyle(fontWeight: FontWeight.w800, color: navy)),
               const Spacer(),
-              Text(euro(gesamt), style: const TextStyle(fontWeight: FontWeight.w700)),
+              if (zahlLesen(p.preis.text) == null)
+                const Text('Preis offen', style: TextStyle(color: Color(0xFFB26A00), fontWeight: FontWeight.w600))
+              else
+                Text(euro(gesamt), style: const TextStyle(fontWeight: FontWeight.w700)),
               IconButton(
                 tooltip: 'Position löschen',
                 icon: const Icon(Icons.delete_outline, size: 20),

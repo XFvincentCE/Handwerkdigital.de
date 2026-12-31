@@ -2,11 +2,29 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:speech_to_text/speech_to_text.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'angebot_editor.dart';
+import 'bericht_editor.dart';
 import 'daten.dart';
 import 'ki_simulation.dart';
+import 'mail_versand.dart';
 import 'stil.dart';
+
+/// mailto-Link mit Empfänger, Betreff und Text (Umlaute/Zeilenumbrüche korrekt kodiert).
+Uri mailtoUri({String an = '', required String betreff, required String text}) => Uri.parse(
+      'mailto:${Uri.encodeComponent(an)}'
+      '?subject=${Uri.encodeComponent(betreff)}'
+      '&body=${Uri.encodeComponent(text)}',
+    );
+
+/// Neue E-Mail in Gmail (Browser), bereits ausgefüllt.
+Uri gmailUri({String an = '', required String betreff, required String text}) =>
+    Uri.https('mail.google.com', '/mail/', {'view': 'cm', 'fs': '1', 'to': an, 'su': betreff, 'body': text});
+
+/// Neue E-Mail in Outlook (Browser), bereits ausgefüllt.
+Uri outlookUri({String an = '', required String betreff, required String text}) =>
+    Uri.https('outlook.live.com', '/mail/0/deeplink/compose', {'to': an, 'subject': betreff, 'body': text});
 
 /// Bildschirm eines Assistenten: einsprechen/eintippen → KI erstellt → prüfen.
 class AssistentSeite extends StatefulWidget {
@@ -21,6 +39,8 @@ class AssistentSeite extends StatefulWidget {
 
 class _AssistentSeiteState extends State<AssistentSeite> {
   final _eingabe = TextEditingController();
+  final _empfaenger = TextEditingController();
+  final _empfaengerFokus = FocusNode();
   final _fokus = FocusNode();
   final _scroll = ScrollController();
   final _sprache = SpeechToText();
@@ -31,7 +51,6 @@ class _AssistentSeiteState extends State<AssistentSeite> {
   String _textVorAufnahme = '';
   bool _laedt = false;
   KiAntwort? _antwort;
-  List<TextEditingController> _preise = [];
 
   Assistent get a => widget.assistent;
 
@@ -45,11 +64,10 @@ class _AssistentSeiteState extends State<AssistentSeite> {
   void dispose() {
     if (_aufnahme) _sprache.cancel();
     _eingabe.dispose();
+    _empfaenger.dispose();
+    _empfaengerFokus.dispose();
     _fokus.dispose();
     _scroll.dispose();
-    for (final p in _preise) {
-      p.dispose();
-    }
     super.dispose();
   }
 
@@ -167,13 +185,9 @@ class _AssistentSeiteState extends State<AssistentSeite> {
     if (!mounted) return;
 
     final antwort = kiErstellen(a, _eingabe.text);
-    for (final p in _preise) {
-      p.dispose();
-    }
     setState(() {
       _laedt = false;
       _antwort = antwort;
-      _preise = List.generate(antwort.ergebnis.positionen.length, (_) => TextEditingController());
     });
 
     // Zum Ergebnis scrollen
@@ -185,8 +199,217 @@ class _AssistentSeiteState extends State<AssistentSeite> {
     });
   }
 
-  String get _fertigerText =>
-      _antwort!.ergebnis.alsText(preise: _preise.map((p) => p.text).toList());
+  /// „Ihr Betrieb“ im Gruß durch die echten Firmendaten ersetzen (falls eingetragen).
+  String _signiert(String text) {
+    final b = widget.daten.betrieb;
+    if (!widget.daten.betriebEingerichtet) return text;
+    final signatur = [b.inhaber, b.name].where((t) => t.trim().isNotEmpty).join('\n');
+    return text.replaceFirst(RegExp(r'Ihr Betrieb$'), signatur);
+  }
+
+  String get _fertigerText => _signiert(_antwort!.ergebnis.alsText());
+
+  String get _betreff {
+    for (final (label, wert) in _antwort!.ergebnis.felder) {
+      if (label == 'Betreff') return wert;
+    }
+    return _antwort!.ergebnis.titel;
+  }
+
+  /// E-Mail ohne Mailprogramm verschicken (über die Netlify-Funktion).
+  Future<void> _direktSenden({required String an, required String betreff, required String text}) async {
+    if (!gueltigeEmail(an)) {
+      hinweis(context, 'Bitte zuerst die E-Mail-Adresse des Kunden eintragen.');
+      _empfaengerFokus.requestFocus();
+      return;
+    }
+    final b = widget.daten.betrieb;
+    final eingerichtet = widget.daten.betriebEingerichtet;
+
+    // Ladeanzeige, solange gesendet wird
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const AlertDialog(
+        content: Row(children: [
+          SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 3)),
+          SizedBox(width: 18),
+          Expanded(child: Text('E-Mail wird gesendet …')),
+        ]),
+      ),
+    );
+    final fehler = await mailDirektSenden(
+      an: an,
+      betreff: betreff,
+      text: text,
+      absenderName: eingerichtet ? b.name : '',
+      antwortAn: eingerichtet ? b.email : '',
+    );
+    if (!mounted) return;
+    Navigator.of(context).pop(); // Ladeanzeige schließen
+
+    if (fehler != null) {
+      await showDialog(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: const Text('Nicht gesendet'),
+          content: Text(fehler),
+          actions: [FilledButton(onPressed: () => Navigator.pop(c), child: const Text('OK'))],
+        ),
+      );
+      return;
+    }
+
+    await widget.daten.dokumentSpeichern(Dokument(
+      typ: a.typ,
+      titel: '${_antwort!.ergebnis.titel} (gesendet)',
+      text: 'An: $an\nBetreff: $betreff\n\n$text',
+    ));
+    if (!mounted) return;
+    hinweis(
+      context,
+      gueltigeEmail(eingerichtet ? b.email : '')
+          ? 'E-Mail an $an gesendet. Antworten kommen an ${b.email}.'
+          : 'E-Mail an $an gesendet. Tipp: Tragen Sie unter „Mein Betrieb“ Ihre E-Mail ein, '
+              'damit Antworten des Kunden bei Ihnen ankommen.',
+    );
+  }
+
+  /// Auswahl, womit die E-Mail verschickt wird. Ein mailto-Link allein reicht
+  /// nicht: Im Browser oder ohne eingerichtete Mail-App passiert sonst nichts.
+  Future<void> _mailOeffnen() async {
+    final an = _empfaenger.text.trim();
+    final betreff = _betreff;
+    final text = _signiert(_antwort!.ergebnis.text ?? '');
+
+    Future<void> oeffnen(Uri uri, {bool neuerTab = false}) async {
+      var ok = false;
+      try {
+        ok = await launchUrl(
+          uri,
+          mode: neuerTab ? LaunchMode.externalApplication : LaunchMode.platformDefault,
+          webOnlyWindowName: neuerTab ? '_blank' : null,
+        );
+      } catch (_) {
+        ok = false;
+      }
+      if (!ok && mounted) {
+        hinweis(context, 'Das hat nicht geklappt. Nutzen Sie „Text kopieren“ und fügen Sie ihn in Ihre Mail ein.');
+      }
+    }
+
+    await showModalBottomSheet(
+      context: context,
+      showDragHandle: true,
+      builder: (sheet) {
+        Widget option(IconData icon, String titel, String unter, Future<void> Function() aktion) => ListTile(
+              leading: Icon(icon, color: navy),
+              title: Text(titel, style: const TextStyle(fontWeight: FontWeight.w600)),
+              subtitle: Text(unter),
+              onTap: () async {
+                Navigator.pop(sheet);
+                await aktion();
+              },
+            );
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Padding(
+                padding: EdgeInsets.fromLTRB(24, 0, 24, 8),
+                child: Text('E-Mail senden mit …', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+              ),
+              option(Icons.send_rounded, 'Direkt aus der App senden',
+                  gueltigeEmail(an) ? 'An $an – ohne Mailprogramm' : 'Dafür oben die E-Mail-Adresse eintragen',
+                  () => _direktSenden(an: an, betreff: betreff, text: text)),
+              const Divider(indent: 24, endIndent: 24),
+              option(Icons.mail_outline, 'Mail-App', 'Standard-Mailprogramm des Geräts',
+                  () => oeffnen(mailtoUri(an: an, betreff: betreff, text: text))),
+              option(Icons.public, 'Gmail', 'Im Browser, bereits ausgefüllt',
+                  () => oeffnen(gmailUri(an: an, betreff: betreff, text: text), neuerTab: true)),
+              option(Icons.public, 'Outlook', 'Im Browser, bereits ausgefüllt',
+                  () => oeffnen(outlookUri(an: an, betreff: betreff, text: text), neuerTab: true)),
+              option(Icons.copy, 'Text kopieren', 'Betreff und Text in die Zwischenablage', () async {
+                await Clipboard.setData(ClipboardData(text: 'Betreff: $betreff\n\n$text'));
+                if (mounted) hinweis(context, 'Betreff und Text kopiert.');
+              }),
+              const SizedBox(height: 8),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  /// Die Haupt-Buttons unter dem Ergebnis – je nach Assistent.
+  List<Widget> _aktionen(BuildContext context) {
+    final groesse = FilledButton.styleFrom(minimumSize: const Size.fromHeight(50));
+    switch (a.typ) {
+      case AssistentTyp.angebot:
+        return [
+          FilledButton.icon(
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => AngebotEditorSeite(
+                daten: widget.daten,
+                angebot: Angebot.ausKi(_antwort!.ergebnis, nummer: widget.daten.naechsteNummer()),
+              ),
+            )),
+            icon: const Icon(Icons.picture_as_pdf_outlined),
+            label: const Text('Angebot für Kunden erstellen'),
+            style: groesse,
+          ),
+        ];
+      case AssistentTyp.bericht:
+        return [
+          FilledButton.icon(
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => BerichtEditorSeite(
+                daten: widget.daten,
+                bericht: Arbeitsbericht.ausKi(_antwort!.ergebnis, nummer: widget.daten.naechsteBerichtNummer()),
+              ),
+            )),
+            icon: const Icon(Icons.draw_outlined),
+            label: const Text('Bericht mit Unterschrift erstellen'),
+            style: groesse,
+          ),
+        ];
+      case AssistentTyp.email:
+        return [
+          TextField(
+            controller: _empfaenger,
+            focusNode: _empfaengerFokus,
+            keyboardType: TextInputType.emailAddress,
+            decoration: InputDecoration(
+              labelText: 'An (E-Mail-Adresse des Kunden)',
+              hintText: 'optional',
+              prefixIcon: const Icon(Icons.alternate_email),
+              isDense: true,
+              filled: true,
+              fillColor: Colors.white,
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+            ),
+          ),
+          const SizedBox(height: 10),
+          FilledButton.icon(
+            onPressed: _mailOeffnen,
+            icon: const Icon(Icons.send_outlined),
+            label: const Text('E-Mail senden …'),
+            style: groesse,
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: () {
+              widget.daten.dokumentSpeichern(Dokument(typ: a.typ, titel: _antwort!.ergebnis.titel, text: _fertigerText));
+              hinweis(context, 'Unter „Dokumente“ gespeichert.');
+            },
+            icon: const Icon(Icons.save_alt),
+            label: const Text('Speichern'),
+            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+          ),
+        ];
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -333,7 +556,7 @@ class _AssistentSeiteState extends State<AssistentSeite> {
                   style: TextStyle(fontSize: 13),
                 ),
               ),
-            _ErgebnisKarte(ergebnis: _antwort!.ergebnis, typ: a.typ, preise: _preise),
+            _ErgebnisKarte(ergebnis: _antwort!.ergebnis),
             const SizedBox(height: 12),
             const Row(
               children: [
@@ -346,39 +569,7 @@ class _AssistentSeiteState extends State<AssistentSeite> {
               ],
             ),
             const SizedBox(height: 16),
-            if (a.typ == AssistentTyp.angebot)
-              // Angebot: weiter zum fertigen Kundenangebot als PDF
-              FilledButton.icon(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => AngebotEditorSeite(
-                      daten: widget.daten,
-                      angebot: Angebot.ausKi(
-                        _antwort!.ergebnis,
-                        _preise.map((p) => p.text).toList(),
-                        nummer: widget.daten.naechsteNummer(),
-                      ),
-                    ),
-                  ),
-                ),
-                icon: const Icon(Icons.picture_as_pdf_outlined),
-                label: const Text('Angebot für Kunden erstellen'),
-                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
-              )
-            else
-              FilledButton.icon(
-                onPressed: () {
-                  widget.daten.dokumentSpeichern(Dokument(
-                    typ: a.typ,
-                    titel: _antwort!.ergebnis.titel,
-                    text: _fertigerText,
-                  ));
-                  hinweis(context, 'Unter „Dokumente“ gespeichert.');
-                },
-                icon: const Icon(Icons.save_alt),
-                label: const Text('Speichern'),
-                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
-              ),
+            ..._aktionen(context),
             const SizedBox(height: 10),
             OutlinedButton.icon(
               onPressed: () async {
@@ -439,25 +630,14 @@ class _IconKachel extends StatelessWidget {
 }
 
 /// Darstellung des Ergebnisses – je nach Assistent etwas anders.
-class _ErgebnisKarte extends StatefulWidget {
-  const _ErgebnisKarte({required this.ergebnis, required this.typ, required this.preise});
+class _ErgebnisKarte extends StatelessWidget {
+  const _ErgebnisKarte({required this.ergebnis});
 
   final Ergebnis ergebnis;
-  final AssistentTyp typ;
-  final List<TextEditingController> preise;
-
-  @override
-  State<_ErgebnisKarte> createState() => _ErgebnisKarteState();
-}
-
-class _ErgebnisKarteState extends State<_ErgebnisKarte> {
-  double get _summe => widget.preise
-      .map((p) => zahlLesen(p.text) ?? 0)
-      .fold(0.0, (a, b) => a + b);
 
   @override
   Widget build(BuildContext context) {
-    final e = widget.ergebnis;
+    final e = ergebnis;
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -488,60 +668,18 @@ class _ErgebnisKarteState extends State<_ErgebnisKarte> {
               ),
             ),
 
-          // Angebot: Positionen mit Preisfeldern
+          // Angebot: nur die Leistungen – Preise kommen erst im Angebot
           for (var i = 0; i < e.positionen.length; i++)
             Container(
+              width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 10),
               decoration: const BoxDecoration(
                 border: Border(top: BorderSide(color: Color(0xFFE6E9EF))),
               ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text.rich(TextSpan(children: [
-                      TextSpan(text: 'Pos. ${i + 1}: ', style: const TextStyle(fontWeight: FontWeight.w700)),
-                      TextSpan(text: e.positionen[i]),
-                    ])),
-                  ),
-                  const SizedBox(width: 10),
-                  SizedBox(
-                    width: 92,
-                    child: TextField(
-                      controller: widget.preise[i],
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      textAlign: TextAlign.right,
-                      onChanged: (_) => setState(() {}),
-                      decoration: InputDecoration(
-                        isDense: true,
-                        hintText: 'Preis',
-                        suffixText: '€',
-                        filled: true,
-                        fillColor: hintergrund,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          borderSide: BorderSide.none,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          if (e.positionen.isNotEmpty)
-            Container(
-              padding: const EdgeInsets.only(top: 12),
-              decoration: const BoxDecoration(
-                border: Border(top: BorderSide(color: Color(0xFFCCD2DC), width: 1.5)),
-              ),
-              child: Row(
-                children: [
-                  const Expanded(
-                    child: Text('Summe (netto)', style: TextStyle(fontWeight: FontWeight.w700)),
-                  ),
-                  Text(euro(_summe),
-                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-                ],
-              ),
+              child: Text.rich(TextSpan(children: [
+                TextSpan(text: 'Pos. ${i + 1}: ', style: const TextStyle(fontWeight: FontWeight.w700)),
+                TextSpan(text: e.positionen[i]),
+              ])),
             ),
 
           // E-Mail: Text

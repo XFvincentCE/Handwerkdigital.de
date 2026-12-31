@@ -1,98 +1,51 @@
 import 'dart:typed_data';
 
-import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import 'daten.dart';
+import 'pdf_basis.dart';
 
 // ------------------------------------------------------------
 // Erstellt aus einem Angebot ein DIN-A4-PDF mit Briefkopf,
 // Positionstabelle, Summen und Fußzeile.
 // ------------------------------------------------------------
 
-const _navy = PdfColor.fromInt(0xFF23406E);
-const _grau = PdfColor.fromInt(0xFF6B7280);
-const _hellgrau = PdfColor.fromInt(0xFFE5E7EB);
-const _zeile = PdfColor.fromInt(0xFFF5F7FA);
-
-pw.Font? _regular;
-pw.Font? _bold;
-
-Future<void> _schriftenLaden() async {
-  _regular ??= pw.Font.ttf(await rootBundle.load('assets/fonts/SourceSans3-Regular.ttf'));
-  _bold ??= pw.Font.ttf(await rootBundle.load('assets/fonts/SourceSans3-Bold.ttf'));
-}
-
 String dateiname(Angebot a) {
-  final kunde = a.kundeName.replaceAll(RegExp(r'[^A-Za-z0-9ÄÖÜäöüß]+'), '_');
+  final kunde = dateinameTeil(a.kundeName);
   return 'Angebot_${a.nummer}${kunde.isEmpty ? '' : '_$kunde'}.pdf';
 }
 
 Future<Uint8List> angebotPdf(Angebot a, Betrieb b, {PdfPageFormat format = PdfPageFormat.a4}) async {
-  await _schriftenLaden();
-
-  final doc = pw.Document(
-    title: 'Angebot ${a.nummer}',
-    author: b.name,
-    creator: 'handwerkdigital. KI-Büro',
-    theme: pw.ThemeData.withFont(base: _regular!, bold: _bold!),
-  );
-
-  const klein = pw.TextStyle(fontSize: 8, color: _grau);
-  const normal = pw.TextStyle(fontSize: 10.5, lineSpacing: 2);
+  final doc = await pdfDokument(titel: 'Angebot ${a.nummer}', betrieb: b);
 
   doc.addPage(
     pw.MultiPage(
       pageFormat: format,
-      margin: const pw.EdgeInsets.fromLTRB(56, 44, 48, 40),
-      header: (ctx) => ctx.pageNumber == 1 ? _briefkopf(b) : _folgeKopf(a, b),
-      footer: (ctx) => _fusszeile(b, ctx),
+      margin: pdfRand,
+      header: (ctx) => ctx.pageNumber == 1 ? pdfBriefkopf(b) : pdfFolgeKopf(b, 'Angebot ${a.nummer}'),
+      footer: (ctx) => pdfFusszeile(b, ctx),
       build: (ctx) => [
-        // Anschrift links, Angebotsdaten rechts
-        pw.Row(
-          crossAxisAlignment: pw.CrossAxisAlignment.start,
-          children: [
-            pw.Expanded(
-              child: pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: [
-                  pw.Text(
-                    [b.name, b.strasse, b.plzOrt].where((t) => t.isNotEmpty).join(' · '),
-                    style: const pw.TextStyle(fontSize: 7, color: _grau, decoration: pw.TextDecoration.underline),
-                  ),
-                  pw.SizedBox(height: 8),
-                  for (final z in [a.kundeName, a.kundeStrasse, a.kundePlzOrt].where((t) => t.trim().isNotEmpty))
-                    pw.Text(z, style: const pw.TextStyle(fontSize: 11)),
-                ],
-              ),
-            ),
-            pw.SizedBox(width: 20),
-            pw.Container(
-              width: 170,
-              padding: const pw.EdgeInsets.all(10),
-              decoration: const pw.BoxDecoration(color: _zeile),
-              child: pw.Column(
-                children: [
-                  _infoZeile('Angebot-Nr.', a.nummer, fett: true),
-                  _infoZeile('Datum', datumLang(a.datum)),
-                  _infoZeile('Gültig bis', datumLang(a.gueltigBis)),
-                ],
-              ),
-            ),
+        pdfAnschriftUndInfo(
+          betrieb: b,
+          anschrift: [a.kundeName, a.kundeStrasse, a.kundePlzOrt],
+          info: [
+            ('Angebot-Nr.', a.nummer),
+            ('Datum', datumLang(a.datum)),
+            ('Gültig bis', datumLang(a.gueltigBis)),
           ],
         ),
         pw.SizedBox(height: 36),
 
         // Titel und Betreff
-        pw.Text('Angebot', style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold, color: _navy)),
+        pdfTitel('Angebot'),
         if (a.betreff.trim().isNotEmpty)
           pw.Padding(
             padding: const pw.EdgeInsets.only(top: 2),
             child: pw.Text('Betreff: ${a.betreff}', style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold)),
           ),
         pw.SizedBox(height: 16),
-        if (a.einleitung.trim().isNotEmpty) pw.Text(a.einleitung, style: normal),
+        if (a.einleitung.trim().isNotEmpty) pw.Text(a.einleitung, style: pdfNormal),
         pw.SizedBox(height: 14),
 
         // Positionstabelle
@@ -111,7 +64,7 @@ Future<Uint8List> angebotPdf(Angebot a, Betrieb b, {PdfPageFormat format = PdfPa
           ],
           border: null,
           headerStyle: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold, color: PdfColors.white),
-          headerDecoration: const pw.BoxDecoration(color: _navy),
+          headerDecoration: const pw.BoxDecoration(color: pdfNavy),
           headerAlignments: {
             0: pw.Alignment.centerLeft,
             1: pw.Alignment.centerLeft,
@@ -138,7 +91,7 @@ Future<Uint8List> angebotPdf(Angebot a, Betrieb b, {PdfPageFormat format = PdfPa
             4: const pw.FixedColumnWidth(66),
             5: const pw.FixedColumnWidth(70),
           },
-          oddRowDecoration: const pw.BoxDecoration(color: _zeile),
+          oddRowDecoration: const pw.BoxDecoration(color: pdfZeile),
         ),
         pw.SizedBox(height: 10),
 
@@ -157,14 +110,14 @@ Future<Uint8List> angebotPdf(Angebot a, Betrieb b, {PdfPageFormat format = PdfPa
                   margin: const pw.EdgeInsets.only(top: 4),
                   padding: const pw.EdgeInsets.symmetric(vertical: 6, horizontal: 6),
                   decoration: const pw.BoxDecoration(
-                    border: pw.Border(top: pw.BorderSide(color: _navy, width: 1.5)),
+                    border: pw.Border(top: pw.BorderSide(color: pdfNavy, width: 1.5)),
                   ),
                   child: pw.Row(
                     mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                     children: [
                       pw.Text('Gesamtbetrag', style: pw.TextStyle(fontSize: 11.5, fontWeight: pw.FontWeight.bold)),
                       pw.Text(euro(a.brutto(b)),
-                          style: pw.TextStyle(fontSize: 11.5, fontWeight: pw.FontWeight.bold, color: _navy)),
+                          style: pw.TextStyle(fontSize: 11.5, fontWeight: pw.FontWeight.bold, color: pdfNavy)),
                     ],
                   ),
                 ),
@@ -175,111 +128,23 @@ Future<Uint8List> angebotPdf(Angebot a, Betrieb b, {PdfPageFormat format = PdfPa
         if (b.kleinunternehmer)
           pw.Padding(
             padding: const pw.EdgeInsets.only(top: 6),
-            child: pw.Text('Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.', style: klein),
+            child: pw.Text('Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.', style: pdfKlein),
           ),
         pw.SizedBox(height: 22),
 
         // Schlusstext und Gruß
-        if (a.schluss.trim().isNotEmpty) pw.Text(a.schluss, style: normal),
+        if (a.schluss.trim().isNotEmpty) pw.Text(a.schluss, style: pdfNormal),
         pw.SizedBox(height: 18),
-        pw.Text('Mit freundlichen Grüßen', style: normal),
+        pw.Text('Mit freundlichen Grüßen', style: pdfNormal),
         pw.SizedBox(height: 26),
-        if (b.inhaber.isNotEmpty) pw.Text(b.inhaber, style: normal),
-        pw.Text(b.name, style: normal),
+        if (b.inhaber.isNotEmpty) pw.Text(b.inhaber, style: pdfNormal),
+        pw.Text(b.name, style: pdfNormal),
       ],
     ),
   );
 
   return doc.save();
 }
-
-pw.Widget _briefkopf(Betrieb b) {
-  const kontakt = pw.TextStyle(fontSize: 8.5, color: _grau, lineSpacing: 1.5);
-  return pw.Container(
-    margin: const pw.EdgeInsets.only(bottom: 28),
-    padding: const pw.EdgeInsets.only(bottom: 10),
-    decoration: const pw.BoxDecoration(
-      border: pw.Border(bottom: pw.BorderSide(color: _navy, width: 2)),
-    ),
-    child: pw.Row(
-      crossAxisAlignment: pw.CrossAxisAlignment.end,
-      children: [
-        pw.Expanded(
-          child: pw.Column(
-            crossAxisAlignment: pw.CrossAxisAlignment.start,
-            children: [
-              pw.Text(b.name, style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold, color: _navy)),
-              if (b.inhaber.isNotEmpty) pw.Text('Inhaber: ${b.inhaber}', style: kontakt),
-            ],
-          ),
-        ),
-        pw.Column(
-          crossAxisAlignment: pw.CrossAxisAlignment.end,
-          children: [
-            for (final z in [
-              b.strasse,
-              b.plzOrt,
-              if (b.telefon.isNotEmpty) 'Tel. ${b.telefon}',
-              b.email,
-            ].where((t) => t.isNotEmpty))
-              pw.Text(z, style: kontakt),
-          ],
-        ),
-      ],
-    ),
-  );
-}
-
-pw.Widget _folgeKopf(Angebot a, Betrieb b) => pw.Container(
-      margin: const pw.EdgeInsets.only(bottom: 16),
-      padding: const pw.EdgeInsets.only(bottom: 4),
-      decoration: const pw.BoxDecoration(border: pw.Border(bottom: pw.BorderSide(color: _hellgrau))),
-      child: pw.Row(
-        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-        children: [
-          pw.Text(b.name, style: const pw.TextStyle(fontSize: 9, color: _grau)),
-          pw.Text('Angebot ${a.nummer}', style: const pw.TextStyle(fontSize: 9, color: _grau)),
-        ],
-      ),
-    );
-
-pw.Widget _fusszeile(Betrieb b, pw.Context ctx) {
-  const s = pw.TextStyle(fontSize: 7.5, color: _grau, lineSpacing: 1.2);
-  pw.Widget spalte(List<String> zeilen) => pw.Expanded(
-        child: pw.Column(
-          crossAxisAlignment: pw.CrossAxisAlignment.start,
-          children: [for (final z in zeilen.where((t) => t.trim().isNotEmpty)) pw.Text(z, style: s)],
-        ),
-      );
-  return pw.Container(
-    padding: const pw.EdgeInsets.only(top: 6),
-    decoration: const pw.BoxDecoration(border: pw.Border(top: pw.BorderSide(color: _hellgrau))),
-    child: pw.Row(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
-      children: [
-        spalte([b.name, b.strasse, b.plzOrt]),
-        spalte([if (b.telefon.isNotEmpty) 'Tel. ${b.telefon}', b.email]),
-        spalte([
-          if (b.bank.isNotEmpty) b.bank,
-          if (b.iban.isNotEmpty) 'IBAN ${b.iban}',
-          if (b.steuernummer.isNotEmpty) 'Steuernr. ${b.steuernummer}',
-        ]),
-        pw.Text('Seite ${ctx.pageNumber} von ${ctx.pagesCount}', style: s),
-      ],
-    ),
-  );
-}
-
-pw.Widget _infoZeile(String label, String wert, {bool fett = false}) => pw.Padding(
-      padding: const pw.EdgeInsets.symmetric(vertical: 1.5),
-      child: pw.Row(
-        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-        children: [
-          pw.Text(label, style: const pw.TextStyle(fontSize: 9, color: _grau)),
-          pw.Text(wert, style: pw.TextStyle(fontSize: 9.5, fontWeight: fett ? pw.FontWeight.bold : null)),
-        ],
-      ),
-    );
 
 pw.Widget _summenZeile(String label, String wert) => pw.Padding(
       padding: const pw.EdgeInsets.symmetric(vertical: 2, horizontal: 6),

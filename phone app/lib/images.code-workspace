@@ -1,0 +1,19 @@
+{
+	"folders": [
+		{
+			"name": "images",
+			"path": "../../../../../Downloads/demos-und-bilder (2)/handwerkdigital/images"
+		},
+		{
+			"name": "demos",
+			"path": "../../../../../Downloads/demos-und-bilder (2)/handwerkdigital/demos"
+		},
+		{
+			"name": "handwerkdigital",
+			"path": "../.."
+		}
+	],
+	"settings": {
+		"liveServer.settings.multiRootWorkspaceName": "handwerkdigital"
+	}
+}
