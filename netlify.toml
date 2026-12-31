@@ -1,24 +1,6 @@
 [build]
-  publish = "."
+  # Nur dieser Ordner wird veröffentlicht. Alles andere im Projekt
+  # ("phone app", demos, images, .env ...) bleibt auf dem Computer.
+  publish = "website"
   functions = "netlify/functions"
-  # App-Quellcode und Editor-Einstellungen gehören nicht auf die Website
-  command = "rm -rf \"phone app\" .vscode"
-
-# Zusätzliche Sicherung: diese Ordner sind von außen nie abrufbar
-[[redirects]]
-  from = "/phone app/*"
-  to = "/404"
-  status = 404
-  force = true
-
-[[redirects]]
-  from = "/phone%20app/*"
-  to = "/404"
-  status = 404
-  force = true
-
-[[redirects]]
-  from = "/.vscode/*"
-  to = "/404"
-  status = 404
-  force = true
+  # Bewusst KEIN "command": Netlify führt ihn beim Hochladen auch lokal aus.

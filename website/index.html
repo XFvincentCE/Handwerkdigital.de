@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="KI-Büro: die App, die aus Ihrer Sprachnachricht Arbeitsberichte, Angebote und Kunden-Mails macht. In Entwicklung, Pilotbetriebe aus dem Handwerk gesucht.">
+  <meta name="theme-color" content="#0c0e12">
+  <title>KI-Büro von handwerkdigital. – Einsprechen statt abends tippen</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b3a70'/%3E%3Cpath d='M8 13v6M13 9v14M18 12v8M23 14v4' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <a class="skip" href="#inhalt">Zum Inhalt springen</a>
+
+  <!-- NAVIGATION -->
+  <nav aria-label="Hauptnavigation">
+    <div class="w">
+      <a class="logo" href="index.html">handwerk<b>digital</b><span>.</span></a>
+      <div class="nav-links">
+        <a class="hide" href="#assistenten">Assistenten</a>
+        <a class="hide" href="#ablauf">So funktioniert’s</a>
+        <a class="hide" href="#fragen">Fragen</a>
+        <a class="btn btn-small" href="#anmeldung">Pilotphase</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="inhalt">
+
+    <!-- HERO -->
+    <header class="hero">
+      <div class="w hero-grid">
+        <div class="hero-text">
+          <h1>Einsprechen statt abends tippen.</h1>
+          <p class="hero-lead">Die App KI-Büro macht aus Ihrer Sprachnachricht Arbeitsberichte, Angebote und Kunden-Mails. Für Handwerksbetriebe, die nach Feierabend Besseres vorhaben.</p>
+          <a class="btn" href="#anmeldung">Für die Pilotphase anmelden</a>
+          <p class="hero-status">Die App ist noch in Entwicklung. Pilotbetriebe testen sie als Erste.</p>
+        </div>
+
+        <div class="hero-phone">
+          <!-- Smartphone: komplett aus HTML/CSS, Ablauf steuert animation.js -->
+          <div class="phone" id="phone" data-step="share" role="img" aria-label="Vorschau der App: Ein Einsatz bei Kunde Müller wird eingesprochen. Daraus entsteht ein Arbeitsbericht mit Tätigkeiten, Material, Arbeitszeit und offenen Punkten, der als PDF geteilt werden kann.">
+            <div class="screen" aria-hidden="true">
+              <div class="status"><span>16:42</span><i></i><span class="battery"></span></div>
+              <div class="appbar">
+                <strong>Arbeitsbericht</strong>
+                <small class="sub-rec">Neuer Einsatz</small>
+                <small class="sub-doc">Bitte prüfen</small>
+              </div>
+
+              <div class="scene scene-rec">
+                <p class="speech" id="phone-speech">Bei Müller, zwei Stunden. FI-Schalter getauscht, drei Meter NYM 3x1,5, Steckdose in der Küche repariert. Abdeckung im Flur fehlt noch.</p>
+                <div class="recorder">
+                  <div class="wave" id="phone-wave"></div>
+                  <div class="mic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
+                  <p class="rec-label"><span class="l-rec">Aufnahme läuft … <b id="phone-clock">0:00</b></span><span class="l-create">Bericht wird erstellt …</span></p>
+                </div>
+              </div>
+
+              <div class="scene scene-doc">
+                <div class="sheet">
+                  <p class="sheet-title">Arbeitsbericht</p>
+                  <div class="sheet-row on"><span>Kunde</span><b>Müller</b></div>
+                  <div class="sheet-row on"><span>Tätigkeiten</span><b>FI-Schutzschalter getauscht, Steckdose in der Küche instand gesetzt</b></div>
+                  <div class="sheet-row on"><span>Material</span><b>3 m NYM-J 3x1,5 mm²</b></div>
+                  <div class="sheet-row on"><span>Arbeitszeit</span><b>2,0 Std.</b></div>
+                  <div class="sheet-row on"><span>Offen</span><b>Abdeckung im Flur fehlt</b></div>
+                </div>
+                <div class="share"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>PDF teilen</div>
+              </div>
+            </div>
+          </div>
+          <button class="phone-pause" id="phone-pause" type="button" hidden>Animation anhalten</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- KENNEN SIE DAS? -->
+    <section class="evening">
+      <div class="w split">
+        <div data-reveal>
+          <h2>Kennen Sie das?</h2>
+          <p class="lead">Die Arbeit beim Kunden ist fertig. Die Arbeit am Küchentisch fängt an.</p>
+        </div>
+        <ol class="hours">
+          <li data-reveal>
+            <time>17:30</time>
+            <div>
+              <h3>„Wie lange waren wir heute bei Müller?“</h3>
+              <p>Arbeitszeiten und Material stehen auf einem Zettel im Auto. Oder nirgends.</p>
+            </div>
+          </li>
+          <li data-reveal>
+            <time>19:45</time>
+            <div>
+              <h3>„Der Bericht von gestern fehlt noch.“</h3>
+              <p>Ohne Bericht keine Rechnung. Also wird nach dem Abendessen getippt.</p>
+            </div>
+          </li>
+          <li data-reveal>
+            <time>21:00</time>
+            <div>
+              <h3>„Das Angebot wollte ich längst rausschicken.“</h3>
+              <p>Die Besichtigung war schnell gemacht. Das Formulieren dauert.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- DIE DREI ASSISTENTEN -->
+    <section id="assistenten">
+      <div class="w">
+        <div class="head" data-reveal>
+          <h2>Sie reden, wie Sie reden. Raus kommt ein sauberes Dokument.</h2>
+          <p class="lead">Drei Assistenten für die drei Dinge, die abends liegen bleiben. Alle Namen und Einsätze sind Beispiele.</p>
+        </div>
+
+        <article class="helper" data-reveal>
+          <div class="helper-text">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11l2 2 4-4M9 17h6"/></svg>
+            <h3>Arbeitsbericht</h3>
+            <p>Nach dem Einsatz kurz einsprechen, was gemacht wurde. Die KI sortiert Kunde, Tätigkeiten, Material, Arbeitszeit und offene Punkte. Den Bericht teilen Sie als PDF.</p>
+            <blockquote><span>Sie sagen</span>„Bei Schmidt, dreieinhalb Stunden, Außensteckdose am Gartenhaus gesetzt, 15 Meter Erdkabel, FI geprüft. Graben muss noch zu.“</blockquote>
+          </div>
+          <div class="paper">
+            <p class="paper-title">Arbeitsbericht</p>
+            <dl>
+              <div><dt>Kunde</dt><dd>Schmidt</dd></div>
+              <div><dt>Tätigkeiten</dt><dd>Außensteckdose am Gartenhaus installiert, Fehlerstromschutzschalter geprüft</dd></div>
+              <div><dt>Material</dt><dd>15 m Erdkabel</dd></div>
+              <div><dt>Arbeitszeit</dt><dd>3,5 Std.</dd></div>
+              <div><dt>Offene Punkte</dt><dd>Kabelgraben verfüllen</dd></div>
+            </dl>
+          </div>
+        </article>
+
+        <article class="helper" data-reveal>
+          <div class="helper-text">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5"/><path d="M15 12.5a3 3 0 1 0 0 4M8.5 14h4M8.5 15.5h3.5"/></svg>
+            <h3>Angebot</h3>
+            <p>Nach der Besichtigung einsprechen, was gemacht werden soll. Sie bekommen fertig formulierte Positionen. Die Preise tragen Sie selbst ein.</p>
+            <blockquote><span>Sie sagen</span>„Bad Familie Krämer: alte Fliesen raus, 8 Quadratmeter Wand neu fliesen, Waschtisch tauschen, Steckdose neben Spiegel.“</blockquote>
+          </div>
+          <div class="paper">
+            <p class="paper-title">Angebot Bad, Familie Krämer</p>
+            <ol class="positions">
+              <li><span>Demontage und Entsorgung der vorhandenen Wandfliesen</span><i>Ihr Preis</i></li>
+              <li><span>Verlegung neuer Wandfliesen, ca. 8&nbsp;m²</span><i>Ihr Preis</i></li>
+              <li><span>Austausch des Waschtisches inkl. Anschluss</span><i>Ihr Preis</i></li>
+              <li><span>Installation einer zusätzlichen Steckdose neben dem Spiegel</span><i>Ihr Preis</i></li>
+            </ol>
+          </div>
+        </article>
+
+        <article class="helper" data-reveal>
+          <div class="helper-text">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+            <h3>E-Mail</h3>
+            <p>Ein paar Stichpunkte genügen. Die KI macht daraus eine höfliche, vollständige Mail an Ihren Kunden.</p>
+            <blockquote><span>Sie sagen</span>„Herr Maier, Termin Dienstag 8 Uhr passt, Schlüssel fürs Kellerabteil mitbringen.“</blockquote>
+          </div>
+          <div class="paper">
+            <p class="paper-title">Terminbestätigung Dienstag, 8:00 Uhr</p>
+            <p>Sehr geehrter Herr Maier,</p>
+            <p>gerne bestätigen wir Ihnen den Termin am Dienstag um 8:00 Uhr. Bitte bringen Sie den Schlüssel für das Kellerabteil mit.</p>
+            <p>Mit freundlichen Grüßen<br>Ihr Betrieb</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SO FUNKTIONIERT'S -->
+    <section class="navy" id="ablauf">
+      <div class="w">
+        <h2 data-reveal>So funktioniert’s</h2>
+        <ol class="steps">
+          <li data-reveal>
+            <h3>Einsprechen</h3>
+            <p>Mikrofon antippen und erzählen, was gemacht wurde oder gemacht werden soll. In ganzen Sätzen oder Stichworten.</p>
+          </li>
+          <li data-reveal>
+            <h3>KI erstellt</h3>
+            <p>Aus dem Gesprochenen wird ein Bericht, ein Angebotstext oder eine E-Mail. Ordentlich formuliert und gegliedert.</p>
+          </li>
+          <li data-reveal>
+            <h3>Prüfen und teilen</h3>
+            <p>Sie lesen drüber, ändern, was nicht passt, und schicken das Ergebnis an Kunde oder Büro.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- VORTEILE -->
+    <section>
+      <div class="w benefits">
+        <div class="benefit-main" data-reveal>
+          <h2>Nichts geht ungeprüft raus.</h2>
+          <p class="lead">Die KI schreibt den Entwurf, Sie entscheiden. Jeder Text wird von Ihnen geprüft, bevor ihn ein Kunde sieht. Preise macht die KI keine.</p>
+        </div>
+        <div data-reveal>
+          <h3>Weniger Schreibarbeit am Abend</h3>
+          <p>Der Bericht entsteht, solange Sie den Einsatz noch im Kopf haben, und nicht erst Stunden später.</p>
+        </div>
+        <div data-reveal>
+          <h3>Gemacht für die Baustelle</h3>
+          <p>Ein Handy genügt. Einmal aufs Mikrofon tippen und losreden, statt mit staubigen Fingern zu schreiben.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- HÄUFIGE FRAGEN -->
+    <section class="questions" id="fragen">
+      <div class="w split">
+        <h2 data-reveal>Häufige Fragen</h2>
+        <div class="faq" data-reveal>
+          <details>
+            <summary>Wann erscheint die App?</summary>
+            <p>Ein festes Datum gibt es noch nicht. Die App ist in Entwicklung. Wer sich für die Pilotphase anmeldet, erfährt es zuerst.</p>
+          </details>
+          <details>
+            <summary>Funktioniert die KI schon?</summary>
+            <p>Noch nicht vollständig. Die Bedienung steht als Prototyp, die KI wird gerade angebunden. Die Beispiele auf dieser Seite zeigen, wie die Ergebnisse aussehen sollen.</p>
+          </details>
+          <details>
+            <summary>Was bedeutet Pilotphase?</summary>
+            <p>Sie testen die App vor dem offiziellen Start in Ihrem Betrieb und sagen mir, was gut ist und was fehlt. Ihre Anmeldung ist unverbindlich.</p>
+          </details>
+          <details>
+            <summary>Was kostet die App?</summary>
+            <p>Der Preis steht noch nicht fest. Sie erfahren ihn, bevor Sie sich entscheiden. Die Anmeldung kostet nichts.</p>
+          </details>
+          <details>
+            <summary>Was passiert mit den Daten meiner Kunden?</summary>
+            <p>Welcher KI-Dienst eingesetzt wird und wo er Daten verarbeitet, erfahren Sie vor dem Pilotstart schriftlich. Erst danach entscheiden Sie, ob Sie mitmachen. Was mit Ihrer Anmeldung auf dieser Seite passiert, steht in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p>
+          </details>
+          <details>
+            <summary>Muss ich mich mit Technik auskennen?</summary>
+            <p>Nein. Wenn Sie eine Sprachnachricht verschicken können, kommen Sie auch mit der App zurecht.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ANMELDUNG ZUR PILOTPHASE -->
+    <section id="anmeldung" class="contact">
+      <div class="w split">
+        <div class="contact-intro" data-reveal>
+          <h2>Seien Sie bei der Pilotphase dabei.</h2>
+          <p class="lead">Ich bin Vincent, Elektriker-Azubi aus der Region Reutlingen. Ich entwickle KI-Büro, weil ich den Papierkram im Handwerk selbst kenne.</p>
+          <p>Für die Pilotphase suche ich Betriebe, die die App im Alltag ausprobieren und ehrlich sagen, was noch nicht passt.</p>
+        </div>
+
+        <div class="portal" data-reveal>
+          <form id="contact-form">
+            <div class="form-grid">
+              <div>
+                <label for="name">Name *</label>
+                <input id="name" name="name" autocomplete="name" required>
+              </div>
+              <div>
+                <label for="betrieb">Betrieb</label>
+                <input id="betrieb" name="betrieb" autocomplete="organization">
+              </div>
+              <div class="full">
+                <label for="kontaktweg">Telefon oder E-Mail *</label>
+                <input id="kontaktweg" name="kontaktweg" required>
+              </div>
+              <div class="full">
+                <label for="thema">Was interessiert Sie am meisten?</label>
+                <!-- Bei Änderungen auch die Liste THEMEN in netlify/functions/telegram.mjs anpassen -->
+                <select id="thema" name="thema">
+                  <option>Arbeitsberichte einsprechen</option>
+                  <option>Angebote vorbereiten</option>
+                  <option>E-Mails schreiben</option>
+                  <option selected>Alle drei</option>
+                  <option>Etwas anderes</option>
+                </select>
+              </div>
+              <div class="full">
+                <label for="msg">Nachricht</label>
+                <textarea id="msg" name="msg" placeholder="Zum Beispiel Ihr Gewerk und was abends am längsten dauert"></textarea>
+              </div>
+            </div>
+            <!-- Spam-Schutz: für Menschen unsichtbar, Bots füllen es aus -->
+            <input type="checkbox" name="botcheck" class="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+            <button class="btn" type="submit">Für die Pilotphase anmelden</button>
+            <p class="form-error" id="contact-error" role="alert"></p>
+            <p class="note">Ihre Angaben werden nur zur Bearbeitung Ihrer Anmeldung verwendet. Mehr dazu in der <a href="datenschutz.html">Datenschutzerklärung</a>. Sie können auch direkt über <a href="https://wa.me/491793219043">WhatsApp</a> schreiben.</p>
+          </form>
+
+          <div id="contact-success" class="success" tabindex="-1">
+            <h3>Danke, Ihre Anmeldung ist da.</h3>
+            <p>Ich melde mich in der Regel innerhalb von 24 Stunden bei Ihnen.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="w">
+      <div class="footer-row">
+        <a class="logo" href="index.html">handwerk<b>digital</b><span>.</span></a>
+        <div>
+          <a href="impressum.html">Impressum</a>
+          <a href="datenschutz.html">Datenschutz</a>
+        </div>
+      </div>
+      <p class="footer-note">© <span id="year">2026</span> handwerkdigital. KI-Büro ist in Entwicklung und noch nicht erhältlich.</p>
+    </div>
+  </footer>
+
+  <script src="animation.js"></script>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // ----------------------------------------------------------
+    // Kontaktformular: Anfrage über Web3Forms per E-Mail senden
+    // ----------------------------------------------------------
+    const WEB3FORMS_KEY = '495b84de-eeb9-4dcd-841e-d2ddecac0016';
+
+    const form = document.getElementById('contact-form');
+    const success = document.getElementById('contact-success');
+    const errorBox = document.getElementById('contact-error');
+    const submitBtn = form.querySelector('button[type="submit"]');
+
+    form.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      errorBox.textContent = '';
+
+      const data = Object.fromEntries(new FormData(form));
+      if (data.botcheck) return; // Bot erkannt
+
+      data.access_key = WEB3FORMS_KEY;
+      data.subject = 'Pilotphase: ' + data.thema + ' (' + data.name + ')';
+      data.from_name = 'handwerkdigital. Website';
+      // Ist eine E-Mail-Adresse angegeben, kann man direkt darauf antworten
+      if (data.kontaktweg.includes('@')) data.email = data.kontaktweg;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Wird gesendet …';
+
+      // Zusätzlich kurze Telegram-Nachricht ans Handy, aus Datenschutzgründen
+      // nur mit dem Thema (ein Fehler hier stört die E-Mail nicht)
+      fetch('/.netlify/functions/telegram', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ thema: data.thema })
+      }).catch(function () {});
+
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(data)
+        });
+        const result = await res.json();
+        if (!result.success) throw new Error(result.message);
+
+        form.style.display = 'none';
+        success.classList.add('show');
+        success.focus();
+      } catch (err) {
+        errorBox.textContent = 'Das hat leider nicht geklappt. Bitte versuchen Sie es noch einmal oder schreiben Sie mir über WhatsApp.';
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Für die Pilotphase anmelden';
+      }
+    });
+  </script>
+</body>
+</html>

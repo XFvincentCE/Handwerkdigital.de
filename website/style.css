@@ -1,0 +1,399 @@
+/* ==========================================================
+   handwerkdigital. – KI-Büro
+   Dunkle Seite mit Navy. Hell sind nur die fertigen Dokumente:
+   Sie wirken wie Papier und zeigen, was am Ende herauskommt.
+   Wird von index.html, impressum.html und datenschutz.html genutzt.
+   ========================================================== */
+
+/* ==========================================================
+   0. SCHRIFTEN (lokal eingebunden, keine Verbindung zu Google)
+   ========================================================== */
+@font-face { font-family: "Archivo"; font-weight: 500; font-style: normal; font-display: swap; src: url("fonts/archivo-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Archivo"; font-weight: 600; font-style: normal; font-display: swap; src: url("fonts/archivo-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Archivo"; font-weight: 700; font-style: normal; font-display: swap; src: url("fonts/archivo-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Archivo"; font-weight: 800; font-style: normal; font-display: swap; src: url("fonts/archivo-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Source Sans 3"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/source-sans-3-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Source Sans 3"; font-weight: 600; font-style: normal; font-display: swap; src: url("fonts/source-sans-3-latin-600-normal.woff2") format("woff2"); }
+
+/* ==========================================================
+   1. VARIABLEN & BASIS
+   ========================================================== */
+:root {
+  color-scheme: dark;
+
+  --bg: #0c0e12;            /* Grundfläche */
+  --card: #15181e;          /* abgesetzte Flächen */
+  --inset: #0f1217;
+  --line: #272c35;
+  --text: #f1f3f7;
+  --soft: #c3c9d4;          /* Fließtext */
+  --muted: #98a1b0;
+  --white: #ffffff;
+
+  --navy: #17315f;          /* große Farbflächen */
+  --navy-line: #35548c;
+  --navy-soft: #cbd8f3;     /* Text auf Navy */
+  --accent-text: #a5c0f7;   /* Links, Icons */
+
+  --paper: #f4f6fa;         /* Dokumente und Handy-Bildschirm */
+  --ink: #14213a;
+  --ink-soft: #55627a;
+  --paper-line: #d5dce8;
+
+  --shadow: 0 30px 60px -30px rgba(0, 0, 0, .8);
+
+  --font-head: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", Arial, sans-serif;
+  --nav-h: 76px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  color: var(--soft);
+  background: var(--bg);
+  font: 18px/1.6 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: var(--navy-line); color: var(--white); }
+:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 3px; border-radius: 4px; }
+[hidden] { display: none !important; }
+
+.w { max-width: 1200px; margin: 0 auto; padding: 0 28px; }
+section { padding: 136px 0; }
+
+h1, h2, h3 { margin: 0; color: var(--text); font-family: var(--font-head); text-wrap: balance; }
+h1 { font-size: clamp(2.75rem, 6.3vw, 5.4rem); font-weight: 800; line-height: .98; letter-spacing: -.045em; }
+h2 { font-size: clamp(2rem, 3.9vw, 3.15rem); font-weight: 700; line-height: 1.06; letter-spacing: -.032em; }
+h3 { font-size: 1.35rem; font-weight: 700; line-height: 1.25; letter-spacing: -.015em; }
+p { margin: 0 0 14px; }
+.lead { margin-top: 20px; max-width: 34em; font-size: 1.22rem; line-height: 1.5; }
+
+/* Überschrift links, Inhalt rechts */
+.split { display: grid; grid-template-columns: 5fr 7fr; gap: 48px 88px; align-items: start; }
+
+.skip { position: absolute; left: 16px; top: -80px; z-index: 100; padding: 12px 18px; color: var(--ink); background: var(--paper); border-radius: 8px; }
+.skip:focus { top: 12px; }
+
+/* ==========================================================
+   2. BUTTON
+   ========================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 17px 28px;
+  border: 0;
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--paper);
+  font: 700 1.06rem/1.2 var(--font-head);
+  letter-spacing: -.01em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .2s, transform .2s;
+}
+.btn:hover { background: #cfddfb; }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: .65; cursor: wait; }
+.btn-small { padding: 11px 18px; font-size: .95rem; border-radius: 8px; }
+
+/* ==========================================================
+   3. NAVIGATION
+   ========================================================== */
+nav { position: sticky; top: 0; z-index: 50; transition: background .25s, box-shadow .25s; }
+nav.scrolled { background: var(--bg); box-shadow: 0 1px 0 var(--line); }
+nav .w { display: flex; align-items: center; justify-content: space-between; height: var(--nav-h); }
+.nav-links { display: flex; align-items: center; gap: 30px; }
+.nav-links a:not(.btn) { color: var(--text); font: 600 .98rem var(--font-head); text-decoration: none; text-underline-offset: 6px; }
+.nav-links a:not(.btn):hover { text-decoration: underline; }
+
+.logo { color: var(--text); font: 500 1.3rem var(--font-head); letter-spacing: -.03em; text-decoration: none; }
+.logo b { font-weight: 800; }
+.logo span { color: var(--accent-text); }
+
+/* ==========================================================
+   4. HERO
+   ========================================================== */
+.hero { position: relative; margin-top: calc(-1 * var(--nav-h)); padding-top: var(--nav-h); }
+/* Navy-Fläche rechts, auf der das Handy schwebt */
+.hero::before { content: ""; position: absolute; inset: 0 0 0 auto; width: calc(max(0px, 50vw - 600px) + 528px); background: var(--navy); }
+.hero-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: 72px;
+  align-items: center;
+  min-height: min(860px, calc(100svh - var(--nav-h)));
+  padding-top: 32px;
+  padding-bottom: 48px;
+}
+.hero-text { max-width: min(600px, calc(100vw - 596px)); }
+.hero-lead { max-width: 29em; margin: 30px 0 36px; font-size: 1.3rem; line-height: 1.5; }
+.hero-status { margin: 18px 0 0; color: var(--muted); font-size: 1rem; }
+.hero-phone { display: grid; justify-items: center; gap: 26px; }
+
+.phone-pause {
+  padding: 8px 12px;
+  color: var(--navy-soft);
+  background: none;
+  border: 0;
+  font: 500 .92rem var(--font-head);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.phone-pause:hover { color: var(--white); }
+
+/* ==========================================================
+   5. SMARTPHONE (alle Maße in em, skaliert über font-size)
+   ========================================================== */
+.phone {
+  position: relative;
+  width: 19.4em;
+  height: 39.5em;
+  padding: .62em;
+  font-size: clamp(13.5px, 1.95svh, 16.5px);
+  line-height: 1.4;
+  border-radius: 3.3em;
+  background: #050608;
+  box-shadow: 0 0 0 1px #5c6675, 0 3em 4em -1.6em rgba(3, 8, 20, .75);
+  animation: float 6.5s ease-in-out infinite;
+}
+@keyframes float { 50% { transform: translateY(-13px); } }
+
+.screen { position: relative; height: 100%; overflow: hidden; border-radius: 2.7em; color: var(--ink); background: var(--paper); font-family: var(--font-body); }
+.status { display: flex; align-items: center; justify-content: space-between; height: 3em; padding: .5em 1.7em 0; font: 600 .86em var(--font-head); }
+.status i { width: 5.4em; height: 1.5em; border-radius: 1em; background: #050608; }
+.battery { width: 1.7em; height: .85em; border-radius: .25em; background: var(--ink); margin-left: 1em; }
+.appbar { position: relative; padding: 1em 1.3em .9em; }
+.appbar strong { display: block; font: 700 1.5em/1.2 var(--font-head); letter-spacing: -.03em; }
+.appbar small { color: var(--ink-soft); font-size: .92em; }
+.sub-doc { position: absolute; left: 1.414em; bottom: .98em; }
+
+.scene { position: absolute; inset: 8.4em 0 0; padding: 0 1.2em 1.7em; display: flex; flex-direction: column; transition: opacity .45s, transform .6s cubic-bezier(.2, .8, .2, 1); }
+
+/* Aufnahme */
+.speech { flex: 1; margin: 0; font: 500 1.24em/1.42 var(--font-head); letter-spacing: -.01em; }
+.speech span { white-space: nowrap; opacity: 0; transition: opacity .25s; }
+.speech span.on { opacity: 1; }
+.recorder { display: grid; justify-items: center; }
+.wave { display: flex; align-items: center; gap: .2em; height: 3.6em; margin-bottom: 1.2em; transition: opacity .3s; }
+.wave i { width: .24em; height: 100%; border-radius: .2em; background: var(--navy); transform: scaleY(var(--h)); animation: wave .8s ease-in-out infinite alternate; }
+@keyframes wave { from { transform: scaleY(.1); } to { transform: scaleY(var(--h)); } }
+.mic { position: relative; display: grid; place-items: center; width: 4.9em; height: 4.9em; border-radius: 50%; background: var(--navy); }
+.mic::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--navy); opacity: .3; animation: mic 1.6s ease-out infinite; }
+@keyframes mic { from { transform: scale(1); opacity: .35; } to { transform: scale(1.65); opacity: 0; } }
+.mic svg { position: relative; width: 2em; height: 2em; }
+.phone svg { fill: none; stroke: #fff; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.rec-label { position: relative; display: grid; justify-items: center; margin: 1.25em 0 0; font-weight: 600; }
+.rec-label > span { grid-area: 1 / 1; transition: opacity .25s; }
+.rec-label b { font-variant-numeric: tabular-nums; }
+
+/* Fertiger Bericht */
+.sheet { flex: 1; margin-bottom: 1em; padding: 1.1em 1.1em .4em; background: #fff; border-radius: .5em; box-shadow: 0 .6em 1.6em -.8em rgba(20, 33, 58, .4); }
+.sheet-title { margin: 0 0 .5em; padding-bottom: .55em; font: 700 1.08em var(--font-head); border-bottom: 2px solid var(--navy); }
+.sheet-row { padding: .5em 0; border-bottom: 1px solid var(--paper-line); opacity: 0; transform: translateY(.5em); transition: opacity .4s, transform .4s; }
+.sheet-row:last-child { border: 0; }
+.sheet-row.on { opacity: 1; transform: none; }
+.sheet-row span { display: block; color: var(--ink-soft); font-size: .84em; }
+.sheet-row b { display: block; font-weight: 600; line-height: 1.3; }
+.share { position: relative; display: flex; align-items: center; justify-content: center; gap: .6em; height: 3.3em; border-radius: .8em; font: 700 1.05em var(--font-head); color: var(--navy); background: #dbe4f5; transition: color .3s, background .3s; }
+.share svg { width: 1.3em; height: 1.3em; stroke: currentColor; }
+
+/* Welche Ansicht gerade sichtbar ist */
+.phone:is([data-step="rec"], [data-step="create"]) .scene-doc { opacity: 0; transform: translateY(5em); }
+.phone:is([data-step="doc"], [data-step="share"]) .scene-rec { opacity: 0; transform: translateY(-1.5em); }
+.phone:is([data-step="rec"], [data-step="create"]) .sub-doc,
+.phone:is([data-step="doc"], [data-step="share"]) .sub-rec { visibility: hidden; }
+.phone:not([data-step="create"]) .l-create,
+.phone[data-step="create"] .l-rec { opacity: 0; }
+.phone[data-step="create"] .wave { opacity: .2; }
+.phone:not([data-step="rec"]) :is(.wave i, .mic::before) { animation-play-state: paused; }
+.phone[data-step="create"] .mic::before { opacity: 0; animation: none; }
+.phone[data-step="share"] .share { color: #fff; background: var(--navy); animation: share 1.3s ease-out 2; }
+@keyframes share { from { box-shadow: 0 0 0 0 rgba(23, 49, 95, .5); } to { box-shadow: 0 0 0 1em rgba(23, 49, 95, 0); } }
+
+.phone.still, .phone.still *, .phone.still *::before { animation-play-state: paused !important; }
+
+/* ==========================================================
+   6. KENNEN SIE DAS? (ein Feierabend)
+   ========================================================== */
+.hours { margin: 0; padding: 0; list-style: none; }
+.hours li { display: grid; grid-template-columns: 150px 1fr; gap: 8px 32px; padding: 34px 0; border-top: 1px solid var(--line); }
+.hours li:first-child { padding-top: 0; border: 0; }
+.hours time { color: var(--accent-text); font: 500 2.5rem/1 var(--font-head); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.hours h3 { margin-bottom: 8px; font-size: 1.5rem; }
+.hours p { margin: 0; }
+
+/* ==========================================================
+   7. DIE DREI ASSISTENTEN: gesprochen -> Papier
+   ========================================================== */
+#assistenten { background: var(--card); }
+.head { max-width: 860px; margin-bottom: 88px; }
+.helper { display: grid; grid-template-columns: 5fr 6fr; gap: 40px 88px; align-items: center; }
+.helper + .helper { margin-top: 112px; }
+.icon { display: block; width: 38px; height: 38px; margin-bottom: 18px; fill: none; stroke: var(--accent-text); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.helper h3 { margin-bottom: 12px; font-size: 1.9rem; letter-spacing: -.03em; }
+.helper blockquote { margin: 28px 0 0; color: var(--text); font: 500 1.16rem/1.5 var(--font-head); letter-spacing: -.01em; }
+.helper blockquote span { display: block; margin-bottom: 4px; color: var(--accent-text); font: 400 1rem var(--font-body); letter-spacing: 0; }
+
+.paper { padding: clamp(26px, 3.6vw, 46px); color: var(--ink); background: var(--paper); border-radius: 3px; box-shadow: var(--shadow); transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+.paper-title { margin: 0 0 20px; padding-bottom: 16px; border-bottom: 2px solid var(--navy); font: 700 1.3rem/1.25 var(--font-head); letter-spacing: -.02em; }
+.paper > p:last-child { margin: 0; }
+.paper dl { margin: 0; }
+.paper dl div { display: grid; grid-template-columns: 130px 1fr; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--paper-line); }
+.paper dl div:last-child { padding-bottom: 0; border: 0; }
+.paper dt { color: var(--ink-soft); }
+.paper dd { margin: 0; font-weight: 600; }
+.positions { margin: 0; padding: 0; list-style: none; counter-reset: pos; }
+.positions li { counter-increment: pos; display: grid; grid-template-columns: 22px 1fr auto; gap: 12px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--paper-line); }
+.positions li:last-child { padding-bottom: 0; border: 0; }
+.positions li::before { content: counter(pos); color: var(--ink-soft); }
+.positions span { font-weight: 600; }
+.positions i { padding: 2px 10px; color: var(--ink-soft); border: 1px dashed #8794ab; border-radius: 4px; font-size: .92rem; font-style: normal; white-space: nowrap; }
+
+/* ==========================================================
+   8. SO FUNKTIONIERT'S
+   ========================================================== */
+.navy { background: var(--navy); }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px 56px; margin: 64px 0 0; padding: 0; list-style: none; counter-reset: step; }
+.steps li { counter-increment: step; color: var(--navy-soft); }
+.steps li::before { content: counter(step); display: block; margin-bottom: 22px; padding-bottom: 18px; border-bottom: 1px solid var(--navy-line); color: var(--white); font: 500 3.6rem/1 var(--font-head); letter-spacing: -.05em; }
+.steps h3 { margin-bottom: 8px; font-size: 1.5rem; }
+.steps p { margin: 0; }
+
+/* ==========================================================
+   9. VORTEILE
+   ========================================================== */
+.benefits { display: grid; grid-template-columns: 1fr 1fr; gap: 72px 88px; }
+.benefit-main { grid-column: 1 / -1; }
+.benefit-main h2 { font-size: clamp(2.4rem, 6vw, 4.8rem); font-weight: 800; letter-spacing: -.045em; line-height: 1; }
+.benefits h3 { margin-bottom: 8px; }
+.benefits p:last-child { margin-bottom: 0; max-width: 34em; }
+
+/* ==========================================================
+   10. HÄUFIGE FRAGEN
+   ========================================================== */
+.questions { padding-top: 0; }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq details:first-child { border-top: 1px solid var(--line); }
+.faq summary { position: relative; padding: 22px 48px 22px 0; color: var(--text); font: 600 1.16rem/1.35 var(--font-head); cursor: pointer; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::before, .faq summary::after { content: ""; position: absolute; right: 6px; top: 50%; width: 16px; height: 2px; background: var(--accent-text); transition: transform .25s; }
+.faq summary::after { transform: rotate(90deg); }
+.faq details[open] summary::after { transform: none; }
+.faq summary:hover { color: var(--accent-text); }
+.faq details p { margin: 0; padding: 0 48px 26px 0; max-width: 40em; }
+.faq a, .note a { color: var(--accent-text); text-underline-offset: 3px; }
+
+/* ==========================================================
+   11. ANMELDUNG
+   ========================================================== */
+.contact { background: var(--card); }
+.contact .lead { margin-bottom: 20px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.full { grid-column: 1 / -1; }
+label { display: block; margin-bottom: 7px; color: var(--text); font: 600 .98rem var(--font-head); }
+input, select, textarea {
+  width: 100%;
+  padding: 14px 15px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid #667085;
+  border-radius: 8px;
+  font: inherit;
+  transition: border-color .15s;
+}
+input:hover, select:hover, textarea:hover { border-color: var(--accent-text); }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: 0; border-radius: 8px; }
+::placeholder { color: var(--muted); opacity: 1; }
+textarea { display: block; min-height: 120px; resize: vertical; }
+.portal .btn { width: 100%; margin-top: 24px; }
+.note { margin: 18px 0 0; color: var(--muted); font-size: 1rem; }
+.form-error { margin: 14px 0 0; color: #ffaaa0; }
+.form-error:empty { display: none; }
+.botcheck { position: absolute; left: -9999px; width: auto; }
+.success { display: none; padding: 40px; color: var(--ink); background: var(--paper); border-radius: 3px; }
+.success.show { display: block; }
+.success h3 { margin-bottom: 8px; color: inherit; font-size: 1.6rem; }
+.success p { margin: 0; }
+
+/* ==========================================================
+   12. FOOTER
+   ========================================================== */
+footer { padding: 48px 0 40px; color: var(--muted); border-top: 1px solid var(--line); }
+.footer-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; }
+.footer-row div { display: flex; gap: 28px; }
+.footer-row div a { color: var(--soft); text-underline-offset: 4px; }
+.footer-row div a:hover { color: var(--white); }
+.footer-note { margin: 20px 0 0; font-size: 1rem; }
+
+/* ==========================================================
+   13. EINBLENDEN & HOVER
+   ========================================================== */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s, transform .7s cubic-bezier(.2, .8, .2, 1); }
+.reveal.visible { opacity: 1; transform: none; }
+/* Bei den Assistenten kommt erst der Satz, dann das Papier */
+.helper.reveal .paper { opacity: 0; transform: translateY(36px); transition: opacity .6s .35s, transform .8s .35s cubic-bezier(.2, .8, .2, 1); }
+.helper.reveal.visible .paper { opacity: 1; transform: none; }
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .helper .paper:hover, .helper.reveal.visible .paper:hover { transform: translateY(-5px); transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ==========================================================
+   14. TABLET: ab 1080px steht das Handy unter der Überschrift
+   ========================================================== */
+@media (max-width: 1080px) {
+  .hero::before { display: none; }
+  .hero-text { max-width: 640px; }
+  .hero-grid { grid-template-columns: 1fr; gap: 64px; min-height: 0; padding-top: 48px; padding-bottom: 0; }
+  .hero-phone { margin: 0 -28px; padding: 56px 0 28px; background: var(--navy); }
+}
+@media (max-width: 960px) {
+  section { padding: 104px 0; }
+  .split, .helper { grid-template-columns: 1fr; }
+  .head { margin-bottom: 64px; }
+  .helper + .helper { margin-top: 88px; }
+  .steps { gap: 40px 32px; }
+}
+
+/* ==========================================================
+   15. HANDY (≤ 640px)
+   ========================================================== */
+@media (max-width: 640px) {
+  :root { --nav-h: 66px; }
+  body { font-size: 17px; }
+  .w { padding: 0 20px; }
+  section { padding: 84px 0; }
+  nav .hide { display: none; }
+  .logo { font-size: 1.2rem; }
+  .hero-grid { padding-top: 32px; gap: 52px; }
+  .hero-lead { margin: 22px 0 28px; font-size: 1.18rem; }
+  .hero-text .btn { width: 100%; }
+  .hero-phone { margin: 0 -20px; }
+  .phone { font-size: clamp(13.5px, 4.2vw, 16.5px); }
+
+  .hours li { grid-template-columns: 1fr; padding: 28px 0; }
+  .hours time { font-size: 1.9rem; }
+  .hours h3 { font-size: 1.3rem; }
+  .paper dl div { grid-template-columns: 1fr; gap: 0; }
+  .positions li { grid-template-columns: 18px 1fr; }
+  .positions i { grid-column: 2; justify-self: start; }
+  .steps { grid-template-columns: 1fr; margin-top: 48px; }
+  .steps li { display: grid; grid-template-columns: 52px 1fr; }
+  .steps li::before { grid-row: span 2; margin: 0; padding: 0; border: 0; font-size: 2.6rem; }
+  .benefits { grid-template-columns: 1fr; gap: 44px; }
+  .questions { padding-top: 0; }
+  .form-grid { grid-template-columns: 1fr; }
+}
