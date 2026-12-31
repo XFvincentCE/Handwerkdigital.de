@@ -8,6 +8,8 @@
   <title>KI-Büro von handwerkdigital. – Einsprechen statt abends tippen</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b3a70'/%3E%3Cpath d='M8 13v6M13 9v14M18 12v8M23 14v4' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
+  <!-- Animationen nur, wenn das Gerät nicht "Bewegung reduzieren" meldet -->
+  <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');</script>
 </head>
 
 <body>
@@ -29,16 +31,19 @@
   <main id="inhalt">
 
     <!-- HERO -->
-    <header class="hero">
+    <header class="hero" id="hero">
+      <!-- Schallwelle, die sich zu geraden Zeilen ordnet (animation.js) -->
+      <canvas class="hero-wave" id="hero-wave" aria-hidden="true"></canvas>
       <div class="w hero-grid">
         <div class="hero-text">
-          <h1>Einsprechen statt abends tippen.</h1>
+          <h1><span><i>Einsprechen</i></span> <span><i>statt abends</i></span> <span><i>tippen.</i></span></h1>
           <p class="hero-lead">Die App KI-Büro macht aus Ihrer Sprachnachricht Arbeitsberichte, Angebote und Kunden-Mails. Für Handwerksbetriebe, die nach Feierabend Besseres vorhaben.</p>
           <a class="btn" href="#anmeldung">Für die Pilotphase anmelden</a>
           <p class="hero-status">Die App ist noch in Entwicklung. Pilotbetriebe testen sie als Erste.</p>
         </div>
 
         <div class="hero-phone">
+          <div class="stage"><div class="fly-in"><div class="float"><div class="sway">
           <!-- Smartphone: komplett aus HTML/CSS, Ablauf steuert animation.js -->
           <div class="phone" id="phone" data-step="share" role="img" aria-label="Vorschau der App: Ein Einsatz bei Kunde Müller wird eingesprochen. Daraus entsteht ein Arbeitsbericht mit Tätigkeiten, Material, Arbeitszeit und offenen Punkten, der als PDF geteilt werden kann.">
             <div class="screen" aria-hidden="true">
@@ -69,36 +74,45 @@
                 </div>
                 <div class="share"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>PDF teilen</div>
               </div>
+              <div class="glare"></div>
             </div>
+            <!-- Fertiges PDF, das aus dem Handy herausfliegt -->
+            <div class="pdf" aria-hidden="true"><div class="pdf-sheet">
+              <b>Arbeitsbericht</b><small>Müller</small>
+              <i></i><i></i><i></i><i></i><i></i>
+              <span>PDF</span>
+            </div></div>
           </div>
+          </div></div></div><div class="ground"></div></div>
           <button class="phone-pause" id="phone-pause" type="button" hidden>Animation anhalten</button>
         </div>
       </div>
     </header>
 
     <!-- KENNEN SIE DAS? -->
-    <section class="evening">
+    <section class="evening" id="evening">
       <div class="w split">
-        <div data-reveal>
+        <div class="evening-side">
           <h2>Kennen Sie das?</h2>
           <p class="lead">Die Arbeit beim Kunden ist fertig. Die Arbeit am Küchentisch fängt an.</p>
+          <p class="big-clock" id="big-clock" aria-hidden="true">17:30</p>
         </div>
         <ol class="hours">
-          <li data-reveal>
+          <li>
             <time>17:30</time>
             <div>
               <h3>„Wie lange waren wir heute bei Müller?“</h3>
               <p>Arbeitszeiten und Material stehen auf einem Zettel im Auto. Oder nirgends.</p>
             </div>
           </li>
-          <li data-reveal>
+          <li>
             <time>19:45</time>
             <div>
               <h3>„Der Bericht von gestern fehlt noch.“</h3>
               <p>Ohne Bericht keine Rechnung. Also wird nach dem Abendessen getippt.</p>
             </div>
           </li>
-          <li data-reveal>
+          <li>
             <time>21:00</time>
             <div>
               <h3>„Das Angebot wollte ich längst rausschicken.“</h3>
@@ -117,7 +131,7 @@
           <p class="lead">Drei Assistenten für die drei Dinge, die abends liegen bleiben. Alle Namen und Einsätze sind Beispiele.</p>
         </div>
 
-        <article class="helper" data-reveal>
+        <article class="helper">
           <div class="helper-text">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11l2 2 4-4M9 17h6"/></svg>
             <h3>Arbeitsbericht</h3>
@@ -136,7 +150,7 @@
           </div>
         </article>
 
-        <article class="helper" data-reveal>
+        <article class="helper">
           <div class="helper-text">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5"/><path d="M15 12.5a3 3 0 1 0 0 4M8.5 14h4M8.5 15.5h3.5"/></svg>
             <h3>Angebot</h3>
@@ -154,7 +168,7 @@
           </div>
         </article>
 
-        <article class="helper" data-reveal>
+        <article class="helper">
           <div class="helper-text">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
             <h3>E-Mail</h3>
@@ -175,6 +189,7 @@
     <section class="navy" id="ablauf">
       <div class="w">
         <h2 data-reveal>So funktioniert’s</h2>
+        <svg class="thread" id="thread" viewBox="0 0 1200 120" aria-hidden="true"><path pathLength="1" d="M0 60h24c8 0 8-22 16-22s8 44 16 44 8-70 16-70 8 96 16 96 8-108 16-108 8 118 16 118 8-100 16-100 8 80 16 80 8-56 16-56 8 32 16 32 8-14 16-14H430c14 0 14-36 28-36H640c18 0 18 36 0 36H474c-18 0-18 36 0 36H600c50 0 60-36 110-36H850l34 36 70-78"/></svg>
         <ol class="steps">
           <li data-reveal>
             <h3>Einsprechen</h3>
@@ -195,9 +210,10 @@
     <!-- VORTEILE -->
     <section>
       <div class="w benefits">
-        <div class="benefit-main" data-reveal>
+        <div class="benefit-main" id="benefit-main">
           <h2>Nichts geht ungeprüft raus.</h2>
           <p class="lead">Die KI schreibt den Entwurf, Sie entscheiden. Jeder Text wird von Ihnen geprüft, bevor ihn ein Kunde sieht. Preise macht die KI keine.</p>
+          <div class="stamp" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Geprüft<small>vom Betrieb</small></div>
         </div>
         <div data-reveal>
           <h3>Weniger Schreibarbeit am Abend</h3>
