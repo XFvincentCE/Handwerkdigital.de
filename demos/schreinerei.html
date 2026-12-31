@@ -4,168 +4,89 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex">
-  <title>Schreinerei – Demo-Projekt von handwerkdigital.</title>
+  <title>Holzwerk Brenner – Demo-Projekt von handwerkdigital.</title>
   <style>
     @font-face { font-family: "Source Sans 3"; font-weight: 400; src: url("../fonts/source-sans-3-latin-400-normal.woff2") format("woff2"); font-display: swap; }
     @font-face { font-family: "Source Sans 3"; font-weight: 600; src: url("../fonts/source-sans-3-latin-600-normal.woff2") format("woff2"); font-display: swap; }
 
     :root {
-      --cream: #f6f0e6;
-      --paper: #fbf8f2;
-      --wood: #a5672e;
-      --wood-dark: #3b2614;
-      --text: #2b2117;
-      --muted: #75675a;
-      --line: #e5d8c4;
-      --serif: Georgia, "Times New Roman", serif;
-      --radius: 22px;
+      --cream: #f7f1e8;
+      --wood: #8b5a2b;
+      --wood-dark: #5a3a1c;
+      --text: #2e2418;
+      --muted: #6f6253;
+      --line: #e3d6c3;
     }
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
-    body { margin: 0; font: 17px/1.7 "Source Sans 3", Arial, sans-serif; color: var(--text); background: var(--cream); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
-    h1, h2, h3 { font-family: var(--serif); font-weight: 400; margin: 0 0 14px; line-height: 1.12; letter-spacing: -.01em; }
-    h2 { font-size: clamp(2rem, 4.4vw, 3.1rem); }
-    h2 em, h1 em { color: var(--wood); }
-    h3 { font-size: 1.4rem; }
-    p { margin: 0 0 14px; }
+    body { margin: 0; font: 17px/1.7 "Source Sans 3", Arial, sans-serif; color: var(--text); background: var(--cream); }
+    h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; margin: 0 0 14px; line-height: 1.2; }
+    .w { max-width: 1080px; margin: auto; padding: 0 20px; }
     a { color: inherit; }
-    .w { max-width: 1140px; margin: auto; padding: 0 24px; }
-    .muted { color: var(--muted); }
-    .eyebrow { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 16px; font: 600 .78rem "Source Sans 3", Arial, sans-serif; letter-spacing: .26em; text-transform: uppercase; color: var(--wood); }
-    .eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--wood); }
 
-    .demo-bar { background: #0c0c0c; color: #ddd; font-size: .88rem; text-align: center; padding: 9px 16px; }
+    .demo-bar { background: #0c0c0c; color: #ddd; font-size: .9rem; text-align: center; padding: 9px 16px; }
     .demo-bar a { color: #8eaadb; }
 
-    header { position: sticky; top: 0; z-index: 20; background: rgba(246, 240, 230, .82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid transparent; transition: border-color .2s; }
-    header.scrolled { border-color: var(--line); }
-    header .w { display: flex; align-items: center; justify-content: space-between; height: 84px; }
-    .logo { text-decoration: none; font: 1.5rem var(--serif); letter-spacing: .01em; line-height: 1.1; }
-    .logo small { display: block; font: 600 .66rem "Source Sans 3", Arial, sans-serif; letter-spacing: .28em; text-transform: uppercase; color: var(--wood); }
-    nav { display: flex; align-items: center; gap: 30px; }
-    nav a { text-decoration: none; color: var(--muted); transition: color .15s; }
-    nav a:hover { color: var(--text); }
-    nav .btn { color: #fff; }
+    header .w { display: flex; align-items: center; justify-content: space-between; height: 84px; border-bottom: 1px solid var(--line); }
+    .logo { font: 1.5rem Georgia, serif; letter-spacing: .02em; }
+    .logo small { display: block; font: 600 .7rem "Source Sans 3", Arial, sans-serif; letter-spacing: .25em; text-transform: uppercase; color: var(--wood); }
+    nav a { margin-left: 26px; text-decoration: none; color: var(--muted); }
 
-    .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px; border-radius: 999px; background: var(--wood-dark); color: #fff; text-decoration: none; font-weight: 600; transition: transform .2s, box-shadow .2s, background .2s; }
-    .btn:hover { transform: translateY(-2px); background: #4d3219; box-shadow: 0 16px 34px -16px rgba(59, 38, 20, .7); }
-    .btn-small { padding: 10px 20px; }
-    .btn-line { background: transparent; color: var(--text); border: 1px solid #cdbba1; }
-    .btn-line:hover { background: rgba(255,255,255,.5); box-shadow: none; }
-
-    /* Hero */
-    .hero { padding: 72px 0 100px; }
-    .hero .w { display: grid; grid-template-columns: 1.05fr .95fr; gap: 64px; align-items: center; }
-    .hero h1 { font-size: clamp(2.8rem, 6.6vw, 5.4rem); line-height: 1.02; letter-spacing: -.02em; }
-    .hero h1 em { font-style: italic; }
-    .hero p { color: var(--muted); font-size: 1.2rem; max-width: 470px; }
-    .btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-    .visual { position: relative; }
-    .wood {
-      aspect-ratio: 4/5; border-radius: 200px 200px var(--radius) var(--radius);
+    .hero { padding: 72px 0 80px; }
+    .hero .w { display: grid; grid-template-columns: 1.1fr .9fr; gap: 56px; align-items: center; }
+    .hero h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); }
+    .hero h1 em { color: var(--wood); }
+    .hero p { color: var(--muted); font-size: 1.15rem; max-width: 480px; }
+    .btn { display: inline-block; margin-top: 14px; padding: 14px 26px; background: var(--wood-dark); color: #fff; text-decoration: none; border-radius: 2px; }
+    .wood-visual {
+      aspect-ratio: 4/5; border-radius: 2px;
       background:
-        repeating-radial-gradient(ellipse 140% 40% at 30% 120%, rgba(0,0,0,.06) 0 3px, transparent 3px 16px),
         repeating-linear-gradient(92deg, rgba(0,0,0,.05) 0 2px, transparent 2px 18px),
-        linear-gradient(165deg, #c08a52, #8a5428 60%, #6b3f1c);
-      display: grid; place-items: end start; padding: 26px; color: #fff3e2; font: italic 1.05rem var(--serif);
-      box-shadow: 0 40px 80px -40px rgba(59, 38, 20, .7);
+        repeating-linear-gradient(88deg, rgba(255,255,255,.06) 0 1px, transparent 1px 9px),
+        linear-gradient(160deg, #b07a45, #7a4a22);
+      display: grid; place-items: end start; padding: 22px; color: #fff8ef; font-style: italic;
     }
-    .seal { position: absolute; top: 34px; left: -34px; display: grid; place-items: center; width: 128px; height: 128px; border-radius: 50%; background: var(--paper); border: 1px solid var(--line); text-align: center; font: italic 1rem/1.2 var(--serif); color: var(--wood-dark); box-shadow: 0 20px 40px -20px rgba(59, 38, 20, .5); }
-    .seal b { display: block; font: 400 2rem var(--serif); font-style: normal; color: var(--wood); }
-    .note-card { position: absolute; right: -20px; bottom: 40px; max-width: 220px; padding: 16px 18px; border-radius: 16px; background: var(--paper); border: 1px solid var(--line); font-size: .92rem; color: var(--muted); box-shadow: 0 20px 40px -20px rgba(59, 38, 20, .5); }
-    .note-card strong { display: block; color: var(--text); font-family: var(--serif); font-weight: 400; font-size: 1.1rem; }
 
-    section { padding: 110px 0; }
+    section { padding: 72px 0; }
+    .divider { text-align: center; color: var(--wood); letter-spacing: .3em; font-size: .8rem; text-transform: uppercase; margin-bottom: 10px; }
     .center { text-align: center; }
-    .center .eyebrow::after { content: ""; width: 28px; height: 1px; background: var(--wood); }
-
-    /* Leistungen */
-    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 48px; }
-    .card { position: relative; padding: 34px 30px; border-radius: var(--radius); background: var(--paper); border: 1px solid var(--line); transition: transform .3s, box-shadow .3s; }
-    .card:hover { transform: translateY(-6px); box-shadow: 0 30px 60px -36px rgba(59, 38, 20, .55); }
-    .card .no { font: italic 2.6rem/1 var(--serif); color: var(--wood); margin-bottom: 22px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 24px; margin-top: 36px; }
+    .card { background: #fff; padding: 28px; border: 1px solid var(--line); }
+    .card .no { font: 2rem Georgia, serif; color: var(--wood); }
     .card p { color: var(--muted); margin: 0; }
 
-    /* Holzarten */
-    .woods { background: var(--paper); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-    .woods .w { display: grid; grid-template-columns: .9fr 1.1fr; gap: 64px; align-items: center; }
-    .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-    .swatch { display: grid; gap: 10px; text-align: center; font-family: var(--serif); }
-    .swatch i { aspect-ratio: 3/4; border-radius: 16px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); background-image: repeating-linear-gradient(94deg, rgba(0,0,0,.06) 0 2px, transparent 2px 14px), repeating-linear-gradient(86deg, rgba(255,255,255,.08) 0 1px, transparent 1px 7px); transition: transform .3s; }
-    .swatch:hover i { transform: translateY(-6px) rotate(-1.5deg); }
-    .s1 { background-color: #c49a6c; } .s2 { background-color: #6b4430; } .s3 { background-color: #dcc39b; } .s4 { background-color: #ead7b8; }
+    .quote { background: var(--wood-dark); color: #f7f1e8; text-align: center; }
+    .quote blockquote { margin: 0 auto; max-width: 720px; font: italic 1.5rem/1.5 Georgia, serif; }
+    .quote cite { display: block; margin-top: 16px; font: normal .95rem "Source Sans 3", Arial, sans-serif; color: #d9c7ad; }
 
-    /* Galerie */
-    .gallery { display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 220px 220px; gap: 16px; margin-top: 48px; }
-    .gallery div { border-radius: 18px; display: grid; place-items: end start; padding: 18px; color: #fff6ea; font: italic .95rem var(--serif); background-image: repeating-linear-gradient(93deg, rgba(0,0,0,.05) 0 2px, transparent 2px 16px); transition: transform .3s; }
-    .gallery div:hover { transform: scale(1.015); }
-    .gallery .g1 { grid-row: span 2; background-color: #8f5d33; }
-    .gallery .g2 { background-color: #b88758; }
-    .gallery .g3 { background-color: #5b3b25; }
-    .gallery .g4 { grid-column: span 2; background-color: #a3754a; }
+    .contact .w { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+    form { display: grid; gap: 12px; }
+    input, textarea { width: 100%; padding: 12px 14px; border: 1px solid var(--line); background: #fff; font: inherit; }
+    textarea { min-height: 110px; }
+    form button { background: var(--wood-dark); color: #fff; border: 0; padding: 14px; font: 600 1rem "Source Sans 3", Arial, sans-serif; }
+    .demo-note { font-size: .85rem; color: var(--muted); }
 
-    /* Zitat */
-    .quote { position: relative; overflow: hidden; background: var(--wood-dark); color: var(--cream); text-align: center; }
-    .quote::before { content: "“"; position: absolute; top: -60px; left: 50%; transform: translateX(-50%); font: 22rem/1 var(--serif); color: rgba(255,255,255,.05); }
-    .quote blockquote { position: relative; margin: 0 auto; max-width: 780px; font: italic clamp(1.5rem, 3vw, 2.1rem)/1.45 var(--serif); }
-    .quote cite { display: block; margin-top: 22px; font: normal .82rem "Source Sans 3", Arial, sans-serif; letter-spacing: .26em; text-transform: uppercase; color: #d4b896; }
-
-    /* Kontakt */
-    .contact .w { display: grid; grid-template-columns: 1fr 1.1fr; gap: 64px; align-items: start; }
-    .details { margin-top: 28px; display: grid; gap: 18px; }
-    .details div { padding-left: 18px; border-left: 2px solid var(--wood); }
-    .details small { display: block; font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; color: var(--wood); }
-    form { display: grid; gap: 14px; padding: clamp(26px, 4vw, 42px); border-radius: var(--radius); background: var(--paper); border: 1px solid var(--line); box-shadow: 0 40px 80px -50px rgba(59, 38, 20, .6); }
-    label { display: block; margin-bottom: 6px; font-size: .88rem; font-weight: 600; }
-    input, textarea { width: 100%; padding: 13px 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; font: inherit; color: var(--text); transition: border-color .15s, box-shadow .15s; }
-    input:focus, textarea:focus { outline: none; border-color: var(--wood); box-shadow: 0 0 0 4px rgba(165, 103, 46, .15); }
-    textarea { min-height: 120px; resize: vertical; }
-    form button { padding: 15px; border: 0; border-radius: 999px; background: var(--wood-dark); color: #fff; font: 600 1rem "Source Sans 3", Arial, sans-serif; cursor: pointer; transition: transform .2s, background .2s; }
-    form button:hover { transform: translateY(-2px); background: #4d3219; }
-    .demo-note { margin: 0; font-size: .85rem; color: var(--muted); text-align: center; }
-
-    footer { border-top: 1px solid var(--line); padding: 28px 0; color: var(--muted); font-size: .9rem; }
+    footer { border-top: 1px solid var(--line); padding: 26px 0; color: var(--muted); font-size: .9rem; }
     footer .w { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
 
-    .reveal { opacity: 0; transform: translateY(22px); transition: opacity .8s ease, transform .8s ease; }
-    .reveal.in { opacity: 1; transform: none; }
-    @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } }
-
-    @media (max-width: 900px) {
-      nav a:not(.btn) { display: none; }
-      .hero .w, .woods .w, .contact .w { grid-template-columns: 1fr; gap: 48px; }
-      .visual { max-width: 460px; margin: 0 auto; width: 100%; }
-      .cards { grid-template-columns: 1fr; }
-      .gallery { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 180px); }
-      .gallery .g1 { grid-row: span 1; grid-column: span 2; }
-    }
-    @media (max-width: 560px) {
-      .w { padding: 0 16px; }
-      section { padding: 80px 0; }
-      .hero { padding: 48px 0 72px; }
+    @media (max-width: 760px) {
       nav { display: none; }
-      .seal { left: 8px; top: 16px; width: 104px; height: 104px; font-size: .85rem; }
-      .seal b { font-size: 1.6rem; }
-      .note-card { right: 8px; }
-      .swatches { grid-template-columns: 1fr 1fr; }
-      .btns .btn { width: 100%; justify-content: center; }
+      .hero .w, .contact .w { grid-template-columns: 1fr; gap: 32px; }
+      .wood-visual { aspect-ratio: 16/10; }
     }
   </style>
 </head>
 <body>
 
   <div class="demo-bar">
-    Demo-Projekt von <a href="../index.html">handwerkdigital.</a> – kein echter Betrieb. <a href="../index.html#beispiele">← Zurück</a>
+    Demo-Projekt von <a href="../index.html">handwerkdigital.</a> – dieser Betrieb ist frei erfunden. <a href="../index.html#beispiele">← Zurück</a>
   </div>
 
   <header>
     <div class="w">
-      <a class="logo" href="#">Ihre Schreinerei<small>Meisterbetrieb · seit 1987</small></a>
+      <div class="logo">Holzwerk Brenner<small>Schreinerei · seit 1987</small></div>
       <nav>
         <a href="#leistungen">Leistungen</a>
-        <a href="#holz">Holzarten</a>
-        <a href="#projekte">Projekte</a>
-        <a class="btn btn-small" href="#kontakt">Kontakt</a>
+        <a href="#kontakt">Kontakt</a>
       </nav>
     </div>
   </header>
@@ -173,85 +94,45 @@
   <div class="hero">
     <div class="w">
       <div>
-        <span class="eyebrow">Schreinerei in Musterstadt</span>
         <h1>Möbel, die <em>bleiben</em>.</h1>
         <p>Maßgefertigt in unserer Werkstatt in Musterstadt – aus heimischem Holz, mit Sorgfalt und einem Blick für Details.</p>
-        <div class="btns">
-          <a class="btn" href="#kontakt">Beratungstermin vereinbaren →</a>
-          <a class="btn btn-line" href="#projekte">Projekte ansehen</a>
-        </div>
+        <a class="btn" href="#kontakt">Beratungstermin vereinbaren</a>
       </div>
-      <div class="visual">
-        <div class="wood">Platz für ein Werkstattfoto</div>
-        <div class="seal"><span><b>1987</b>gegründet</span></div>
-        <div class="note-card"><strong>Alles aus einer Hand</strong>Aufmaß, Fertigung und Montage durch unser eigenes Team.</div>
-      </div>
+      <div class="wood-visual">Platz für ein Werkstattfoto</div>
     </div>
   </div>
 
-  <section id="leistungen" style="padding-top: 40px">
+  <section id="leistungen">
     <div class="w">
-      <div class="center"><span class="eyebrow">Was wir fertigen</span></div>
-      <h2 class="center">Handwerk <em>nach Maß</em></h2>
+      <p class="divider">Was wir fertigen</p>
+      <h2 class="center">Handwerk nach Maß</h2>
       <div class="cards">
-        <div class="card reveal"><div class="no">01</div><h3>Einbauschränke</h3><p>Stauraum, der genau passt – auch unter Dachschrägen und in Nischen.</p></div>
-        <div class="card reveal"><div class="no">02</div><h3>Küchen</h3><p>Individuelle Küchen aus Massivholz oder in Kombination mit modernen Fronten.</p></div>
-        <div class="card reveal"><div class="no">03</div><h3>Treppen &amp; Türen</h3><p>Langlebige Holztreppen und Innentüren, gefertigt und montiert aus einer Hand.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="woods" id="holz">
-    <div class="w">
-      <div class="reveal">
-        <span class="eyebrow">Unsere Hölzer</span>
-        <h2>Ehrliches Material aus der <em>Region</em></h2>
-        <p class="muted">Wir arbeiten bevorzugt mit Hölzern aus heimischen Wäldern. Gerne zeigen wir Ihnen Muster in unserer Werkstatt.</p>
-      </div>
-      <div class="swatches reveal">
-        <div class="swatch"><i class="s1"></i>Eiche</div>
-        <div class="swatch"><i class="s2"></i>Nussbaum</div>
-        <div class="swatch"><i class="s3"></i>Esche</div>
-        <div class="swatch"><i class="s4"></i>Ahorn</div>
-      </div>
-    </div>
-  </section>
-
-  <section id="projekte">
-    <div class="w">
-      <span class="eyebrow">Projekte</span>
-      <h2>Aus unserer <em>Werkstatt</em></h2>
-      <div class="gallery reveal">
-        <div class="g1">Platz für ein Projektfoto</div>
-        <div class="g2">Küche</div>
-        <div class="g3">Treppe</div>
-        <div class="g4">Einbauschrank</div>
+        <div class="card"><div class="no">01</div><h3>Einbauschränke</h3><p>Stauraum, der genau passt – auch unter Dachschrägen und in Nischen.</p></div>
+        <div class="card"><div class="no">02</div><h3>Küchen</h3><p>Individuelle Küchen aus Massivholz oder in Kombination mit modernen Fronten.</p></div>
+        <div class="card"><div class="no">03</div><h3>Treppen &amp; Türen</h3><p>Langlebige Holztreppen und Innentüren, gefertigt und montiert aus einer Hand.</p></div>
       </div>
     </div>
   </section>
 
   <section class="quote">
     <div class="w">
-      <blockquote class="reveal">„Ein gutes Möbelstück erzählt noch nach Jahrzehnten, wie sorgfältig es gebaut wurde.“</blockquote>
-      <cite>Aus der Werkstatt</cite>
+      <blockquote>„Ein gutes Möbelstück erzählt noch nach Jahrzehnten, wie sorgfältig es gebaut wurde.“</blockquote>
+      <cite>Meister Brenner (fiktiv)</cite>
     </div>
   </section>
 
   <section class="contact" id="kontakt">
     <div class="w">
-      <div class="reveal">
-        <span class="eyebrow">Kontakt</span>
-        <h2>Besuchen Sie unsere <em>Werkstatt</em></h2>
-        <div class="details">
-          <div><small>Adresse</small>Ihre Schreinerei (Demo)<br>Musterweg 5, 12345 Musterstadt</div>
-          <div><small>Telefon &amp; E-Mail</small>0123 987 654<br>werkstatt@example.com</div>
-          <div><small>Termine</small>nach Vereinbarung</div>
-        </div>
+      <div>
+        <h2>Besuchen Sie unsere Werkstatt</h2>
+        <p>Holzwerk Brenner (Demo)<br>Musterweg 5, 12345 Musterstadt</p>
+        <p>Telefon: 0123 987 654<br>E-Mail: werkstatt@example.com</p>
+        <p>Termine nach Vereinbarung</p>
       </div>
-      <form class="reveal" onsubmit="event.preventDefault(); alert('Dies ist ein Demo-Projekt – das Formular verschickt nichts.');">
-        <div><label for="n">Name</label><input id="n" placeholder="Ihr Name"></div>
-        <div><label for="k">Telefon oder E-Mail</label><input id="k" placeholder="So erreichen wir Sie"></div>
-        <div><label for="m">Ihr Vorhaben</label><textarea id="m" placeholder="Was dürfen wir für Sie bauen?"></textarea></div>
+      <form onsubmit="event.preventDefault(); alert('Dies ist ein Demo-Projekt – das Formular verschickt nichts.');">
+        <input placeholder="Ihr Name">
+        <input placeholder="Telefon oder E-Mail">
+        <textarea placeholder="Was dürfen wir für Sie bauen?"></textarea>
         <button type="submit">Anfrage senden</button>
         <p class="demo-note">Demo: Dieses Formular verschickt keine Daten.</p>
       </form>
@@ -260,18 +141,10 @@
 
   <footer>
     <div class="w">
-      <span>© Demo-Website für eine Schreinerei</span>
+      <span>© Holzwerk Brenner – frei erfundener Demo-Betrieb</span>
       <span>Website: <a href="../index.html">handwerkdigital.</a></span>
     </div>
   </footer>
 
-  <script>
-    const header = document.querySelector('header');
-    addEventListener('scroll', () => header.classList.toggle('scrolled', scrollY > 10), { passive: true });
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
-      document.querySelectorAll('.reveal').forEach((el, i) => { el.style.transitionDelay = (i % 3) * 90 + 'ms'; io.observe(el); });
-    } else document.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
-  </script>
 </body>
 </html>

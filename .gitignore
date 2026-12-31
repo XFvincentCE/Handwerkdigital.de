@@ -1,0 +1,5 @@
+# Geheime Umgebungswerte für "netlify dev"
+.env
+
+# Local Netlify folder
+.netlify
